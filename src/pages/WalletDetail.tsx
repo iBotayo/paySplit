@@ -179,20 +179,20 @@ export default function WalletDetail() {
 
       {/* Stat cards */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="card p-5">
-          <p className="text-[13px] text-ink-500">Available balance</p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums tracking-[-0.02em] text-ink-900">{formatMoney(available, wallet.currency)}</p>
-          <p className="mt-1 text-xs text-ink-500">Ready to move to your salary account</p>
+        <div className="tint-card p-5">
+          <p className="text-[13px] text-ink-700">Available Balance</p>
+          <p className="mt-3 text-[26px] font-semibold leading-none tabular-nums tracking-[-0.02em] text-ink-900">{formatMoney(available, wallet.currency, { decimals: false })}</p>
+          <p className="mt-2 text-xs text-ink-500">Available in wallet</p>
         </div>
-        <div className="card p-5">
-          <p className="text-[13px] text-ink-500">Total allocated</p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums tracking-[-0.02em] text-ink-900">{formatMoney(stats.totalAllocated, wallet.currency)}</p>
-          <p className="mt-1 text-xs text-ink-500">Money moved into this wallet by split rules</p>
+        <div className="tint-card p-5">
+          <p className="text-[13px] text-ink-700">Total Allocated</p>
+          <p className="mt-3 text-[26px] font-semibold leading-none tabular-nums tracking-[-0.02em] text-ink-900">{formatMoney(stats.totalAllocated, wallet.currency, { decimals: false })}</p>
+          <p className="mt-2 text-xs text-ink-500">Cumulative salary split</p>
         </div>
-        <div className="card p-5">
-          <p className="text-[13px] text-ink-500">Total moved back</p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums tracking-[-0.02em] text-ink-900">{formatMoney(stats.totalMovedBack, wallet.currency)}</p>
-          <p className="mt-1 text-xs text-ink-500">Returned to your salary account</p>
+        <div className="tint-card p-5">
+          <p className="text-[13px] text-ink-700">Total Moved back</p>
+          <p className="mt-3 text-[26px] font-semibold leading-none tabular-nums tracking-[-0.02em] text-ink-900">{formatMoney(stats.totalMovedBack, wallet.currency, { decimals: false })}</p>
+          <p className="mt-2 text-xs text-ink-500">Transferred to main salary</p>
         </div>
       </div>
 

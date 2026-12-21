@@ -1,16 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Clock3,
-  Download,
-  Info,
-  Printer,
-  Split,
-  XCircle,
-} from 'lucide-react';
+import { AlertTriangle, ChevronLeft, Clock3, Download, Printer, Split, XCircle } from 'lucide-react';
 import { api, errorMessage, saveBlob } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { formatDateTime, formatMoney, titleCase, transactionTypeLabel } from '../lib/format';
@@ -57,6 +48,7 @@ export default function TransactionDetail() {
   function downloadReceipt() {
     setDownloading(true);
     try {
+      if (!tx) return;
       const blob = buildReceiptPdf(tx, user || { firstName: 'PaySplit', lastName: 'User', email: '' });
       saveBlob(blob, `paysplit-receipt-${tx.reference}.pdf`);
       toast.success('Receipt downloaded', `Receipt for ${tx.reference}.`);
@@ -67,18 +59,14 @@ export default function TransactionDetail() {
     }
   }
 
-  function printReceipt() {
-    window.print();
-  }
-
   return (
-    <div className="mx-auto max-w-3xl">
-      <div className="no-print mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <Link to="/app/transactions" className="inline-flex items-center gap-1.5 rounded-lg text-[13px] font-medium text-ink-500 transition hover:text-ink-900">
-          ← Back to transactions
+    <div className="mx-auto max-w-2xl">
+      <div className="no-print mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <Link to="/app/transactions" className="inline-flex items-center gap-1 rounded-lg text-[13px] font-medium text-ink-500 transition hover:text-ink-900">
+          <ChevronLeft className="size-4" aria-hidden="true" /> Back to transactions
         </Link>
         <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" size="sm" onClick={printReceipt} leftIcon={<Printer className="size-4" />}>
+          <Button variant="secondary" size="sm" onClick={() => window.print()} leftIcon={<Printer className="size-4" />}>
             Print
           </Button>
           <Button
@@ -94,14 +82,14 @@ export default function TransactionDetail() {
         </div>
       </div>
 
-      <article className="card overflow-hidden">
-        {/* Hero */}
-        <div className="relative border-b border-ink-100 bg-gradient-to-b from-ink-50/80 to-white px-5 py-7 text-center sm:px-8">
-          <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-white shadow-card">
+      <article className="panel overflow-hidden">
+        {/* Receipt header */}
+        <div className="border-b border-dashed border-ink-200 px-6 py-8 text-center sm:px-10">
+          <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-brand-50">
             <TransactionTypeIcon type={tx.type} direction={tx.direction} className="size-6" />
           </span>
-          <p className="mt-4 text-sm font-medium text-ink-500">{transactionTypeLabel(tx.type)}</p>
-          <p className={`mt-1 text-[34px] font-semibold leading-tight tracking-[-0.03em] sm:text-[40px] ${incoming ? 'text-success-700' : 'text-ink-900'}`}>
+          <p className="mt-4 text-sm text-ink-500">{transactionTypeLabel(tx.type)}</p>
+          <p className={`mt-1 text-[34px] font-semibold leading-tight tracking-[-0.03em] sm:text-[40px] ${incoming ? 'text-success-600' : 'text-ink-900'}`}>
             {incoming ? '+' : '−'}
             {formatMoney(tx.amount, tx.currency || 'NGN')}
           </p>
@@ -114,15 +102,13 @@ export default function TransactionDetail() {
 
         {/* Status explanation */}
         {isPending && (
-          <div className="mx-5 mt-5 flex items-start gap-2.5 rounded-xl border border-warn-500/25 bg-warn-50 px-4 py-3 text-[13px] leading-5 text-warn-700 sm:mx-8">
+          <div className="mx-6 mt-5 flex items-start gap-2.5 rounded-xl border border-warn-500/25 bg-warn-50 px-4 py-3 text-[13px] leading-5 text-warn-700 sm:mx-10">
             <Clock3 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            <span>
-              This transaction is still being confirmed by the payment provider. It is not a failure. We will update the status when the provider responds — do not retry or duplicate it.
-            </span>
+            <span>This transaction is still being confirmed by the payment provider. It is not a failure. We will update the status when the provider responds — do not retry or duplicate it.</span>
           </div>
         )}
         {isFailed && (
-          <div className="mx-5 mt-5 flex items-start gap-2.5 rounded-xl border border-danger-500/20 bg-danger-50 px-4 py-3 text-[13px] leading-5 text-danger-700 sm:mx-8">
+          <div className="mx-6 mt-5 flex items-start gap-2.5 rounded-xl border border-danger-500/20 bg-danger-50 px-4 py-3 text-[13px] leading-5 text-danger-700 sm:mx-10">
             <XCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <span>
               {tx.failureReason ? `Reason: ${tx.failureReason}. ` : 'This transaction did not complete. '}
@@ -131,25 +117,16 @@ export default function TransactionDetail() {
           </div>
         )}
         {isReversed && (
-          <div className="mx-5 mt-5 flex items-start gap-2.5 rounded-xl border border-warn-500/25 bg-warn-50 px-4 py-3 text-[13px] leading-5 text-warn-700 sm:mx-8">
+          <div className="mx-6 mt-5 flex items-start gap-2.5 rounded-xl border border-warn-500/25 bg-warn-50 px-4 py-3 text-[13px] leading-5 text-warn-700 sm:mx-10">
             <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <span>This transaction was reversed. A corresponding ledger entry records the reversal; the original record stays visible for traceability.</span>
           </div>
         )}
-        {isSuccess && (
-          <div className="mx-5 mt-5 flex items-start gap-2.5 rounded-xl border border-success-500/20 bg-success-50 px-4 py-3 text-[13px] leading-5 text-success-700 sm:mx-8">
-            <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            <span>
-              {incoming ? 'Money was credited to your PaySplit salary account.' : 'This transaction completed successfully and is recorded in your ledger.'}
-              {canDownloadReceipt ? ' A receipt is available to download.' : ''}
-            </span>
-          </div>
-        )}
 
         {/* Details */}
-        <div className="px-5 py-6 sm:px-8">
-          <h2 className="text-base font-semibold tracking-[-0.01em] text-ink-900">Transaction details</h2>
-          <dl className="mt-4 divide-y divide-ink-100 text-sm">
+        <div className="px-6 py-6 sm:px-10">
+          <h2 className="text-[15px] font-semibold text-ink-900">Transaction details</h2>
+          <dl className="mt-3 divide-y divide-ink-100 text-sm">
             <DetailRow label="Transaction reference" value={<span className="font-medium tabular-nums text-ink-900">{tx.reference}</span>} />
             <DetailRow label="Transaction type" value={transactionTypeLabel(tx.type)} />
             <DetailRow label="Current status" value={<StatusBadge status={tx.status} icon={false} />} />
@@ -191,8 +168,7 @@ export default function TransactionDetail() {
             {tx.failureReason && <DetailRow label="Failure reason" value={<span className="text-danger-700">{tx.failureReason}</span>} />}
           </dl>
 
-          <div className="mt-6 flex items-start gap-2.5 rounded-xl bg-ink-50 px-4 py-3 text-xs leading-5 text-ink-500">
-            <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+          <div className="mt-6 border-t border-dashed border-ink-200 pt-5 text-center text-xs leading-5 text-ink-500">
             This record reflects the authoritative transaction entry. Internal wallet allocations are not new income — only salary credits count as incoming salary.
           </div>
 

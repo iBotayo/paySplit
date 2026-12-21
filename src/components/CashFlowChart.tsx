@@ -12,7 +12,7 @@ function shortMonth(period: string): string {
   return new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' }).format(date);
 }
 
-export function CashFlowChart({ data, loading, className }: { data?: CashFlow; loading?: boolean; className?: string }) {
+export function CashFlowChart({ data, loading, className, bare = false }: { data?: CashFlow; loading?: boolean; className?: string; bare?: boolean }) {
   const max = useMemo(() => {
     if (!data) return 0;
     return data.buckets.reduce((m, b) => Math.max(m, b.inflow, b.toWallets + b.toBeneficiaries, b.movedBack), 0);
@@ -37,27 +37,29 @@ export function CashFlowChart({ data, loading, className }: { data?: CashFlow; l
   const buckets = data?.buckets ?? [];
 
   return (
-    <section className={cn('card p-5 sm:p-6', className)} aria-labelledby="cashflow-title">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h2 id="cashflow-title" className="text-base font-semibold tracking-[-0.01em] text-ink-900">
-            Salary allocation &amp; split cash flow
-          </h2>
-          <p className="mt-0.5 text-[13px] text-ink-500">Salary received compared with money sent to wallets and beneficiaries.</p>
+    <section className={cn(bare ? '' : 'card p-5 sm:p-6', className)} aria-label="Salary allocation and split cash flow">
+      {!bare && (
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <h2 className="text-base font-semibold tracking-[-0.01em] text-ink-900">
+              Salary allocation &amp; split cash flow
+            </h2>
+            <p className="mt-0.5 text-[13px] text-ink-500">Salary received compared with money sent to wallets and beneficiaries.</p>
+          </div>
+          {mom && mom.changePercent !== null && (
+            <span
+              className={cn(
+                'inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold',
+                mom.changePercent >= 0 ? 'bg-success-50 text-success-700' : 'bg-warn-50 text-warn-700',
+              )}
+            >
+              {mom.changePercent >= 0 ? <TrendingUp className="size-3.5" aria-hidden="true" /> : <TrendingDown className="size-3.5" aria-hidden="true" />}
+              {mom.changePercent >= 0 ? '+' : ''}
+              {mom.changePercent}% vs last month
+            </span>
+          )}
         </div>
-        {mom && mom.changePercent !== null && (
-          <span
-            className={cn(
-              'inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold',
-              mom.changePercent >= 0 ? 'bg-success-50 text-success-700' : 'bg-warn-50 text-warn-700',
-            )}
-          >
-            {mom.changePercent >= 0 ? <TrendingUp className="size-3.5" aria-hidden="true" /> : <TrendingDown className="size-3.5" aria-hidden="true" />}
-            {mom.changePercent >= 0 ? '+' : ''}
-            {mom.changePercent}% vs last month
-          </span>
-        )}
-      </div>
+      )}
 
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ink-600">
         <span className="flex items-center gap-1.5">

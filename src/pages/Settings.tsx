@@ -67,61 +67,150 @@ export default function Settings() {
   const profile = profileQ.data;
 
   return (
-    <div className="mx-auto max-w-4xl">
-      <PageHeader title="Settings" description="Manage your profile, salary income, salary account, notifications and security." />
-
-      <Tabs
-        className="mb-6 max-w-xl"
-        ariaLabel="Settings sections"
-        value={tab}
-        onChange={(value) => setSearchParams(value === 'profile' ? {} : { tab: value })}
-        items={[
-          { value: 'profile', label: 'Profile' },
-          { value: 'salary', label: 'Salary & income' },
-          { value: 'notifications', label: 'Notifications' },
-          { value: 'security', label: 'Security' },
-        ]}
+    <div>
+      <PageHeader
+        title="Profile & Setting"
+        breadcrumb={[{ label: 'Dashboard', to: '/app' }, { label: 'Profile & Setting' }]}
       />
 
       {profileQ.isLoading ? (
-        <div className="space-y-4">
-          <Skeleton className="h-40 w-full rounded-2xl" />
-          <Skeleton className="h-72 w-full rounded-2xl" />
+        <div className="grid gap-5 lg:grid-cols-[360px_1fr]">
+          <Skeleton className="h-80 w-full rounded-3xl" />
+          <Skeleton className="h-96 w-full rounded-3xl" />
         </div>
       ) : profileQ.isError || !profile ? (
         <ErrorState error={profileQ.error} onRetry={() => profileQ.refetch()} title="We could not load your settings" />
       ) : (
-        <>
-          {tab === 'profile' && (
-            <ProfileTab
-              profile={profile}
-              onUpdated={async () => {
-                await Promise.all([
-                  queryClient.invalidateQueries({ queryKey: ['profile'] }),
-                  queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
-                ]);
-                await refresh();
-              }}
-            />
-          )}
-          {tab === 'salary' && <SalaryTab profile={profile} onUpdated={() => queryClient.invalidateQueries({ queryKey: ['profile'] })} />}
-          {tab === 'notifications' && (
-            <NotificationsTab
-              key={JSON.stringify(profile.notificationPreferences)}
-              profile={profile}
-              onUpdated={() => queryClient.invalidateQueries({ queryKey: ['profile'] })}
-            />
-          )}
-          {tab === 'security' && (
-            <SecurityTab
-              profile={profile}
-              onUpdated={async () => {
-                await queryClient.invalidateQueries({ queryKey: ['profile'] });
-                await refresh();
-              }}
-            />
-          )}
-        </>
+        <div className="panel p-3 sm:p-4">
+          <div className="grid gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
+            {/* Left summary column — Figma profile, account details, wallets, help */}
+            <aside className="space-y-4">
+              <section className="rounded-2xl bg-gradient-to-b from-[#EAF6FF] to-[#F8FBFE] p-5">
+                <div className="flex items-center gap-4">
+                  <Avatar
+                    firstName={profile.user.firstName}
+                    lastName={profile.user.lastName}
+                    src={profile.user.profileImageUrl}
+                    size="lg"
+                    className="size-[68px] text-xl"
+                  />
+                  <div className="min-w-0">
+                    <p className="truncate text-xl font-medium text-ink-900">
+                      {profile.user.firstName} {profile.user.lastName}
+                    </p>
+                    <p className="mt-1 text-[13px] text-ink-500">Tier {profile.tier}</p>
+                  </div>
+                </div>
+                <dl className="mt-6 space-y-3 text-[13px]">
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-ink-500">Account ID:</dt>
+                    <dd className="flex min-w-0 items-center gap-1.5 font-medium text-ink-900">
+                      <span className="truncate tabular-nums">{profile.accountId}</span>
+                      <CopyButton value={profile.accountId} label="Copy account ID" iconOnly className="size-7 hover:bg-white" />
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-ink-500">Member since:</dt>
+                    <dd className="font-medium text-ink-900">{formatDate(profile.memberSince, 'day')}</dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-ink-500">Status:</dt>
+                    <dd>
+                      <Badge tone={profile.user.kycStatus === 'approved' ? 'success' : 'pending'} dot>
+                        {kycStatusLabel(profile.user.kycStatus)}
+                      </Badge>
+                    </dd>
+                  </div>
+                </dl>
+                <button
+                  type="button"
+                  onClick={() => setSearchParams({})}
+                  className="mt-5 h-11 w-full rounded-xl border border-brand-500 bg-transparent text-sm font-medium text-brand-500 transition hover:bg-brand-50"
+                >
+                  Edit profile & photo
+                </button>
+              </section>
+
+              <section className="rounded-2xl border border-ink-200 p-5">
+                <h2 className="text-[17px] font-medium text-ink-900">Account Details</h2>
+                <div className="mt-4 rounded-xl border border-ink-200 p-4">
+                  <p className="text-xs text-ink-500">Account Number:</p>
+                  <p className="mt-1 text-[26px] font-medium leading-none tracking-[-0.01em] tabular-nums text-ink-900">
+                    {profile.salaryAccount.accountNumber || '—'}
+                  </p>
+                  <p className="mt-4 text-xs text-ink-500">Account Name:</p>
+                  <p className="mt-0.5 text-[13px] font-medium text-ink-900">{profile.salaryAccount.accountName}</p>
+                  <p className="mt-3 text-xs text-ink-500">Bank Name:</p>
+                  <p className="mt-0.5 text-[13px] font-medium text-ink-900">{profile.salaryAccount.bankName || 'Pending'}</p>
+                </div>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  <ButtonLink to="/app/wallets" variant="secondary" size="sm">
+                    My wallets
+                  </ButtonLink>
+                  <ButtonLink to="/app/kyc" variant="secondary" size="sm">
+                    Verification
+                  </ButtonLink>
+                </div>
+              </section>
+
+              <section className="rounded-2xl border border-ink-200 p-5">
+                <h2 className="text-[17px] font-medium text-ink-900">Here to help</h2>
+                <p className="mt-3 text-[13px] leading-5 text-ink-500">
+                  Questions about your account? Our support team is available around the clock.
+                </p>
+                <Link to="/app/notifications" className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-brand-500 hover:underline">
+                  View notifications →
+                </Link>
+              </section>
+            </aside>
+
+            {/* Right column — settings sections */}
+            <div className="min-w-0">
+              <Tabs
+                className="mb-5 max-w-xl"
+                ariaLabel="Settings sections"
+                value={tab}
+                onChange={(value) => setSearchParams(value === 'profile' ? {} : { tab: value })}
+                items={[
+                  { value: 'profile', label: 'Personal details' },
+                  { value: 'salary', label: 'Salary income' },
+                  { value: 'notifications', label: 'Notifications' },
+                  { value: 'security', label: 'Security' },
+                ]}
+              />
+
+              {tab === 'profile' && (
+                <ProfileTab
+                  profile={profile}
+                  onUpdated={async () => {
+                    await Promise.all([
+                      queryClient.invalidateQueries({ queryKey: ['profile'] }),
+                      queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
+                    ]);
+                    await refresh();
+                  }}
+                />
+              )}
+              {tab === 'salary' && <SalaryTab profile={profile} onUpdated={() => queryClient.invalidateQueries({ queryKey: ['profile'] })} />}
+              {tab === 'notifications' && (
+                <NotificationsTab
+                  key={JSON.stringify(profile.notificationPreferences)}
+                  profile={profile}
+                  onUpdated={() => queryClient.invalidateQueries({ queryKey: ['profile'] })}
+                />
+              )}
+              {tab === 'security' && (
+                <SecurityTab
+                  profile={profile}
+                  onUpdated={async () => {
+                    await queryClient.invalidateQueries({ queryKey: ['profile'] });
+                    await refresh();
+                  }}
+                />
+              )}
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
