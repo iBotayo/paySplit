@@ -1,40 +1,23 @@
 import { Link } from 'react-router-dom';
 import { cn } from '../../lib/cn';
 
+const LOGO_PATHS = [
+  'M57.275 20.1C56.675 19.5 55.475 19 54.625 19H47.375C46.525 19 45.325 19.5 44.725 20.1L39.6 25.225C39 25.825 38.5 27.025 38.5 27.875V35.125C38.5 35.975 39 37.175 39.6 37.775L41.5125 39.6875L59.1875 22.0125L57.275 20.1Z',
+  'M62.4 25.2249L60.5125 23.3374L42.8375 41.0124L44.725 42.8999C45.325 43.4999 46.525 43.9999 47.375 43.9999H54.625C55.475 43.9999 56.675 43.4999 57.275 42.8999L62.4 37.7749C63 37.1749 63.5 35.9749 63.5 35.1249V27.8749C63.5 27.0249 63 25.8249 62.4 25.2249Z',
+  'M39.1125 42.0875C38.75 42.45 38.75 43.05 39.1125 43.4125C39.3 43.6 39.5375 43.6875 39.775 43.6875C40.0125 43.6875 40.25 43.6 40.4375 43.4125L42.8375 41.0125L41.5125 39.6875L39.1125 42.0875Z',
+  'M62.9125 20.9375C63.275 20.575 63.275 19.975 62.9125 19.6125C62.55 19.25 61.95 19.25 61.5875 19.6125L59.1875 22.0125L60.5125 23.3375L62.9125 20.9375Z',
+];
+
 export function LogoMark({ className }: { className?: string }) {
   return (
     <span
-      className={cn(
-        'inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-500 text-white',
-        className,
-      )}
+      className={cn('inline-flex size-8 shrink-0 items-center justify-center', className)}
       aria-hidden="true"
     >
-      <svg viewBox="0 0 24 24" fill="none" className="size-[18px]">
-        <path
-          d="M5 8h8.2a2.6 2.6 0 1 1 0 5.2H8.5"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path d="M7.5 10.5 5 8l2.5-2.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <path
-          d="M19 16h-8.2a2.6 2.6 0 0 1 0-5.2"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          opacity="0.85"
-        />
-        <path
-          d="M16.5 13.5 19 16l-2.5 2.5"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          opacity="0.85"
-        />
+      <svg viewBox="38 19 26 26" fill="none" className="size-8">
+        {LOGO_PATHS.map((d, i) => (
+          <path key={i} d={d} fill="#33A7F5" />
+        ))}
       </svg>
     </span>
   );
