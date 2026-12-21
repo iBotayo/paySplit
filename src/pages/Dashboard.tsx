@@ -392,8 +392,11 @@ export default function Dashboard() {
         </section>
       </div>
 
-      {/* Cash flow + Salary partition */}
-      <div className="grid gap-5 xl:grid-cols-3">
+      {/* Dashboard content panel (Figma: large rounded white container) */}
+      <div className="rounded-[32px] border border-ink-200 bg-white p-5 sm:p-6">
+        <div className="space-y-5">
+          {/* Cash flow + Salary partition */}
+          <div className="grid gap-5 xl:grid-cols-3">
         <section className="panel p-5 sm:p-6 xl:col-span-2" aria-labelledby="cashflow-title">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
@@ -676,6 +679,9 @@ export default function Dashboard() {
             </Link>
           )}
         </section>
+      </div>
+
+        </div>
       </div>
 
       <RunNowModal open={runOpen} onClose={() => setRunOpen(false)} />

@@ -34,7 +34,7 @@
 @layer components {
   /* Figma surface: white rounded panel with a thin grey border. */
   .panel {
-    @apply rounded-xl border border-ink-200 bg-white;
+    @apply rounded-[20px] border border-ink-200 bg-white;
   }
 
   .card {
