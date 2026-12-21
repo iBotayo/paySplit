@@ -4,11 +4,16 @@ import { useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
   ArrowUpRight,
+  Bell,
+  Briefcase,
   CheckCircle2,
   ChevronRight,
   Download,
+  HeartPulse,
   Landmark,
+  Plane,
   Plus,
+  Search,
   ShieldAlert,
   Wallet as WalletIcon,
   Zap,
@@ -43,7 +48,6 @@ function todayLabel() {
     year: 'numeric',
     timeZone: 'Africa/Lagos',
   }).format(new Date());
-  // Figma style: "Saturday, December 25th, 2025"
   return formatted.replace(/(\d+),/, (_m, day: string) => {
     const n = Number(day);
     const suffix = n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th';
@@ -51,18 +55,16 @@ function todayLabel() {
   });
 }
 
-const WALLET_TONES = [
-  'from-[#E7F8EC] to-[#F4FCF6] border-[#CDEFD8] text-[#12A150]',
-  'from-[#FFF0EB] to-[#FFF9F6] border-[#FDE0D4] text-[#F5582A]',
-  'from-[#F3EAFF] to-[#FAF6FF] border-[#E4D4FB] text-[#8B3DF5]',
-  'from-[#EAF6FF] to-[#F6FBFF] border-[#CFE8FB] text-[#33A7F5]',
-];
+const WALLET_ICONS = [Plane, HeartPulse, Briefcase, WalletIcon];
 
 export default function Dashboard() {
   const { user, onboarding, refresh, kycApproved } = useAuth();
   const [runOpen, setRunOpen] = useState(false);
   const [setupOpen, setSetupOpen] = useState(false);
   const [autoSetupChecked, setAutoSetupChecked] = useState(false);
+  const [notifIndex, setNotifIndex] = useState(0);
+  const [activityFilter, setActivityFilter] = useState<'all' | 'vaults' | 'transfer'>('all');
+  const [activitySearch, setActivitySearch] = useState('');
 
   const summaryQ = useQuery({
     queryKey: ['dashboard', 'summary'],
@@ -78,7 +80,7 @@ export default function Dashboard() {
   });
   const txQ = useQuery({
     queryKey: ['transactions', 'recent'],
-    queryFn: () => api<Paged<Transaction>>('/transactions', { query: { limit: 5, page: 1 } }),
+    queryFn: () => api<Paged<Transaction>>('/transactions', { query: { limit: 7, page: 1 } }),
   });
 
   const summary = summaryQ.data;
@@ -109,6 +111,34 @@ export default function Dashboard() {
 
   const wallets = useMemo(() => walletsQ.data ?? [], [walletsQ.data]);
   const transactions = txQ.data?.data ?? [];
+
+  const totalVaults = useMemo(() => wallets.reduce((s, w) => s + (w.balance ?? 0), 0), [wallets]);
+
+  const notifications = useMemo(() => {
+    if (transactions.length === 0) {
+      return [{ title: 'All caught up', body: 'Salary credits and split transfers will appear here.' }];
+    }
+    return transactions.slice(0, 3).map((tx) => ({
+      title: 'Notification',
+      body: `Split ${formatMoney(tx.amount, tx.currency || 'NGN', { decimals: false })} to ${tx.recipient?.name || tx.destination?.name || tx.title || 'wallet account'}`,
+    }));
+  }, [transactions]);
+
+  useEffect(() => {
+    if (notifications.length <= 1) return;
+    const id = window.setInterval(() => setNotifIndex((i) => (i + 1) % notifications.length), 4500);
+    return () => window.clearInterval(id);
+  }, [notifications.length]);
+
+  const filteredActivity = useMemo(() => {
+    const q = activitySearch.trim().toLowerCase();
+    return transactions.filter((tx) => {
+      if (activityFilter === 'vaults' && tx.type !== 'wallet_credit' && tx.type !== 'wallet_debit') return false;
+      if (activityFilter === 'transfer' && tx.type !== 'beneficiary_transfer' && tx.type !== 'transfer') return false;
+      if (q && !(tx.reference || '').toLowerCase().includes(q) && !(tx.recipient?.name || tx.destination?.name || tx.title || '').toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [transactions, activityFilter, activitySearch]);
 
   if (summaryQ.isLoading) {
     return (
@@ -161,6 +191,8 @@ export default function Dashboard() {
 
   const money = (value: number) => formatMoney(value, currency, { decimals: false });
 
+  const notif = notifications[notifIndex % notifications.length];
+
   return (
     <div className="space-y-6">
       {/* Hero band */}
@@ -180,14 +212,38 @@ export default function Dashboard() {
           aria-hidden="true"
           className="pointer-events-none absolute right-24 top-1/2 h-[260px] w-[260px] -translate-y-1/2 rounded-full border-[28px] border-brand-500/20"
         />
-        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="relative grid gap-6 lg:grid-cols-[1fr_auto_1fr] lg:items-center">
           <div className="min-w-0">
             <h1 id="dashboard-greeting" className="text-[28px] font-medium leading-tight tracking-[-0.01em] sm:text-[34px]">
               {greeting()}, {firstName}
             </h1>
             <p className="mt-2 text-sm text-white/70">{todayLabel()}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
+
+          {/* Notification carousel */}
+          <div className="mx-auto w-full max-w-md">
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-white/80">
+                  <Bell className="size-3.5" aria-hidden="true" /> Notification
+                </span>
+                <Link to="/app/transactions" className="text-xs font-medium text-brand-300 hover:underline">
+                  View &gt;
+                </Link>
+              </div>
+              <p className="mt-2 text-sm text-white">{notif.body}</p>
+              <div className="mt-3 flex items-center gap-1.5">
+                {notifications.map((_, i) => (
+                  <span
+                    key={i}
+                    className={cn('h-1.5 rounded-full transition-all', i === notifIndex % notifications.length ? 'w-6 bg-brand-400' : 'w-1.5 bg-white/30')}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-end gap-2.5">
             <Link
               to="/app/transactions"
               className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-4 text-sm font-medium text-white transition hover:bg-white/15"
@@ -257,9 +313,9 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* Revenue + next split row */}
+      {/* Four metric cards */}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <section className="panel p-5 xl:col-span-2" aria-labelledby="revenue-title">
+        <section className="panel p-5" aria-labelledby="revenue-title">
           <h2 id="revenue-title" className="text-sm text-ink-500">Total Revenue</h2>
           <p className="mt-2 text-[30px] font-semibold leading-none tracking-[-0.02em] text-ink-900">{money(revenue)}</p>
           <p className="mt-3 flex flex-wrap items-center gap-1.5 text-[13px] text-ink-500">
@@ -286,13 +342,26 @@ export default function Dashboard() {
 
         <Link to="/app/split-rules" className="tint-card group flex flex-col justify-between p-5 transition hover:border-brand-300">
           <span className="flex items-center justify-between text-sm text-ink-700">
-            Allocated to Rules <ChevronRight className="size-4 text-ink-400 transition group-hover:translate-x-0.5" aria-hidden="true" />
+            Split Allocation <ChevronRight className="size-4 text-ink-400 transition group-hover:translate-x-0.5" aria-hidden="true" />
           </span>
           <div>
             <p className="text-[26px] font-semibold leading-none tracking-[-0.02em] text-ink-900">{money(summary.splitAllocation.amount)}</p>
             <p className="mt-2 text-xs text-ink-500">
-              {summary.splitAllocation.activeRules} active rule{summary.splitAllocation.activeRules === 1 ? '' : 's'}
-              {baseline ? ` · ${summary.splitAllocation.percentOfSalary}% of salary` : ''}
+              Allocation Rate
+              <span className="ml-2 font-medium text-success-600">↑ {summary.splitAllocation.percentOfSalary}% of Salary</span>
+            </p>
+          </div>
+        </Link>
+
+        <Link to="/app/wallets" className="tint-card group flex flex-col justify-between p-5 transition hover:border-brand-300">
+          <span className="flex items-center justify-between text-sm text-ink-700">
+            Total in Vaults <ChevronRight className="size-4 text-ink-400 transition group-hover:translate-x-0.5" aria-hidden="true" />
+          </span>
+          <div>
+            <p className="text-[26px] font-semibold leading-none tracking-[-0.02em] text-ink-900">{money(totalVaults)}</p>
+            <p className="mt-2 text-xs text-ink-500">
+              Active Vaults
+              <span className="ml-2 font-medium text-ink-700">{wallets.length} Target Pockets</span>
             </p>
           </div>
         </Link>
@@ -300,13 +369,7 @@ export default function Dashboard() {
         <section className="tint-card flex flex-col justify-between p-5" aria-labelledby="next-split-title">
           <div className="flex items-center justify-between gap-2">
             <h2 id="next-split-title" className="text-sm text-ink-700">Next Split Run</h2>
-            <button
-              type="button"
-              onClick={() => setRunOpen(true)}
-              className="inline-flex items-center gap-1 rounded-lg text-xs font-semibold text-brand-600 hover:underline"
-            >
-              <Zap className="size-3.5" aria-hidden="true" /> Run now
-            </button>
+            <ChevronRight className="size-4 text-ink-400" aria-hidden="true" />
           </div>
           <div>
             <p className="text-[26px] font-semibold leading-tight tracking-[-0.02em] text-ink-900">
@@ -318,6 +381,13 @@ export default function Dashboard() {
                 {fundAvailable ? 'Available' : 'Unavailable'}
               </span>
             </p>
+            <button
+              type="button"
+              onClick={() => setRunOpen(true)}
+              className="mt-2 inline-flex items-center gap-1 rounded-lg text-xs font-semibold text-brand-600 hover:underline"
+            >
+              <Zap className="size-3.5" aria-hidden="true" /> Run now
+            </button>
           </div>
         </section>
       </div>
@@ -325,14 +395,24 @@ export default function Dashboard() {
       {/* Cash flow + Salary partition */}
       <div className="grid gap-5 xl:grid-cols-3">
         <section className="panel p-5 sm:p-6 xl:col-span-2" aria-labelledby="cashflow-title">
-          <h2 id="cashflow-title" className="text-sm text-ink-500">Salary Allocation &amp; Split Cash Flow</h2>
-          <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
-            <p className="text-[28px] font-semibold leading-none tracking-[-0.02em] text-ink-900">{money(revenue)}</p>
-            {change !== null && change !== undefined && (
-              <span className="text-xs text-success-700">
-                <span className="font-medium">{change >= 0 ? '+' : ''}{change}%</span> <span className="text-ink-500">from last month</span>
-              </span>
-            )}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <h2 id="cashflow-title" className="text-sm font-semibold text-ink-900">Salary Allocation &amp; Split Cash Flow</h2>
+              <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
+                <p className="text-[28px] font-semibold leading-none tracking-[-0.02em] text-ink-900">{money(revenue)}</p>
+                {change !== null && change !== undefined && (
+                  <span className="text-xs text-success-700">
+                    <span className="font-medium">{change >= 0 ? '+' : ''}{change}%</span> <span className="text-ink-500">from last month</span>
+                  </span>
+                )}
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="hidden text-xs text-ink-500 sm:inline">Dec 01 - Dec 09</span>
+              <button type="button" className="inline-flex items-center gap-1 rounded-lg border border-ink-200 bg-white px-2.5 py-1.5 text-xs font-medium text-ink-700">
+                ⌄
+              </button>
+            </div>
           </div>
           <CashFlowChart data={cashQ.data} loading={cashQ.isLoading} bare className="mt-4" />
         </section>
@@ -394,11 +474,38 @@ export default function Dashboard() {
       {/* Recent activity + wallets */}
       <div className="grid gap-5 xl:grid-cols-3">
         <section className="panel overflow-hidden xl:col-span-2" aria-labelledby="recent-activity-title">
-          <div className="flex items-center justify-between gap-3 px-5 py-4 sm:px-6">
+          <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <h2 id="recent-activity-title" className="text-[15px] font-semibold text-ink-900">Recent Activity &amp; Splits</h2>
-            <Link to="/app/transactions" className="inline-flex items-center gap-1 text-[13px] font-medium text-brand-500 hover:underline">
-              View all <ChevronRight className="size-3.5" aria-hidden="true" />
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-ink-400" aria-hidden="true" />
+                <input
+                  type="search"
+                  value={activitySearch}
+                  onChange={(e) => setActivitySearch(e.target.value)}
+                  placeholder="Search"
+                  className="h-8 w-40 rounded-lg border border-ink-200 bg-white pl-8 pr-2 text-xs text-ink-800 placeholder:text-ink-400 focus:border-brand-400 focus:outline-none"
+                />
+              </div>
+              <div className="flex items-center gap-1">
+                {(['all', 'vaults', 'transfer'] as const).map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    onClick={() => setActivityFilter(f)}
+                    className={cn(
+                      'rounded-full px-3 py-1 text-xs font-medium transition',
+                      activityFilter === f ? 'bg-ink-900 text-white' : 'bg-ink-100 text-ink-600 hover:bg-ink-200',
+                    )}
+                  >
+                    {f === 'all' ? 'All' : f === 'vaults' ? 'Vaults' : 'Transfer'}
+                  </button>
+                ))}
+              </div>
+              <Link to="/app/transactions" className="inline-flex items-center gap-1 text-[13px] font-medium text-brand-500 hover:underline">
+                View all <ChevronRight className="size-3.5" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
           {txQ.isLoading ? (
             <div className="space-y-2 px-5 pb-5 sm:px-6">
@@ -410,7 +517,7 @@ export default function Dashboard() {
             <div className="px-5 pb-5 sm:px-6">
               <ErrorState error={txQ.error} onRetry={() => txQ.refetch()} compact />
             </div>
-          ) : transactions.length === 0 ? (
+          ) : filteredActivity.length === 0 ? (
             <EmptyState
               className="py-8"
               icon={<Landmark className="size-5" />}
@@ -427,8 +534,8 @@ export default function Dashboard() {
               <table className="w-full min-w-[720px] text-left">
                 <thead className="border-y border-ink-100">
                   <tr className="bg-ink-50/50">
-                    <th className="table-th">Reference</th>
-                    <th className="table-th">Destination</th>
+                    <th className="w-10 px-5 py-3" />
+                    <th className="table-th">Destination / Rule</th>
                     <th className="table-th">Category</th>
                     <th className="table-th">Date</th>
                     <th className="table-th">Status</th>
@@ -437,12 +544,10 @@ export default function Dashboard() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-ink-100">
-                  {transactions.map((tx) => (
+                  {filteredActivity.map((tx) => (
                     <tr key={tx.id} className="transition hover:bg-ink-50/50">
-                      <td className="px-5 py-3.5 text-[13px] font-medium tabular-nums text-ink-800">
-                        <Link to={`/app/transactions/${tx.id}`} className="block">
-                          {tx.reference}
-                        </Link>
+                      <td className="px-5 py-3.5">
+                        <input type="checkbox" className="size-4 rounded border-ink-300 text-brand-500 focus:ring-brand-400" aria-label={`Select ${tx.reference}`} />
                       </td>
                       <td className="px-5 py-3.5">
                         <Link to={`/app/transactions/${tx.id}`} className="flex items-center gap-2 text-[13px] text-ink-800">
@@ -452,7 +557,7 @@ export default function Dashboard() {
                       </td>
                       <td className="px-5 py-3.5">
                         <span className="inline-flex rounded-lg border border-ink-200 bg-white px-2.5 py-1 text-xs text-ink-700">
-                          {tx.category?.name || (tx.type === 'salary_credit' ? 'Salary' : 'Transfer')}
+                          {tx.category?.name || (tx.type === 'salary_credit' ? 'Payroll Salary' : 'Savings')}
                         </span>
                       </td>
                       <td className="whitespace-nowrap px-5 py-3.5 text-[13px] text-ink-600">{formatDate(tx.createdAt, 'short')}</td>
@@ -473,11 +578,19 @@ export default function Dashboard() {
               </table>
             </div>
           )}
+          {!txQ.isLoading && !txQ.isError && filteredActivity.length > 0 && (
+            <div className="flex items-center justify-between border-t border-ink-100 px-5 py-3 text-xs text-ink-500 sm:px-6">
+              <span>Showing {filteredActivity.length} of {transactions.length} activity entries</span>
+              <Link to="/app/transactions" className="font-medium text-brand-500 hover:underline">
+                View Full Ledger &gt;
+              </Link>
+            </div>
+          )}
         </section>
 
         <section className="panel p-5 sm:p-6" aria-labelledby="wallets-title">
           <div className="flex items-center justify-between gap-2">
-            <h2 id="wallets-title" className="text-[15px] font-semibold text-ink-900">My Wallets</h2>
+            <h2 id="wallets-title" className="text-[15px] font-semibold text-ink-900">Wallets</h2>
             <Link to="/app/wallets" className="inline-flex items-center gap-1 text-[13px] font-medium text-brand-500 hover:underline">
               View all <ChevronRight className="size-3.5" aria-hidden="true" />
             </Link>
@@ -506,25 +619,35 @@ export default function Dashboard() {
           ) : (
             <ul className="mt-4 space-y-3">
               {wallets.slice(0, 4).map((wallet, index) => {
-                const tone = WALLET_TONES[index % WALLET_TONES.length];
+                const Icon = WALLET_ICONS[index % WALLET_ICONS.length];
+                const selected = index === 1;
                 return (
                   <li key={wallet.id}>
                     <Link
                       to={`/app/wallets/${wallet.id}`}
                       className={cn(
-                        'group flex items-center gap-3 rounded-2xl border bg-gradient-to-r p-3.5 transition hover:-translate-y-0.5 hover:shadow-card',
-                        tone,
+                        'group flex items-center gap-3 rounded-2xl border p-3.5 transition hover:-translate-y-0.5',
+                        selected
+                          ? 'border-brand-500/40 bg-gradient-to-r from-brand-600 to-brand-500 text-white shadow-pop'
+                          : 'border-white/10 bg-[#171918] text-white hover:bg-[#1f2120]',
                       )}
                     >
-                      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/80 text-current shadow-sm">
-                        <WalletIcon className="size-5" aria-hidden="true" />
+                      <span
+                        className={cn(
+                          'flex size-11 shrink-0 items-center justify-center rounded-xl shadow-sm',
+                          selected ? 'bg-white/20 text-white' : 'bg-white/10 text-white',
+                        )}
+                      >
+                        <Icon className="size-5" aria-hidden="true" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold text-ink-900">{wallet.name}</span>
-                        <span className="block truncate text-xs text-ink-500">{wallet.category?.name}</span>
+                        <span className="block truncate text-sm font-semibold">{wallet.name}</span>
+                        <span className={cn('block truncate text-xs', selected ? 'text-white/80' : 'text-white/60')}>
+                          {wallet.category?.name}
+                        </span>
                       </span>
-                      <span className="shrink-0 text-sm font-semibold tabular-nums text-ink-900">{money(wallet.balance)}</span>
-                      <ChevronRight className="size-4 shrink-0 text-ink-400 transition group-hover:translate-x-0.5" aria-hidden="true" />
+                      <span className="shrink-0 text-sm font-semibold tabular-nums">{money(wallet.balance)}</span>
+                      <ChevronRight className="size-4 shrink-0 text-white/60 transition group-hover:translate-x-0.5" aria-hidden="true" />
                     </Link>
                   </li>
                 );
