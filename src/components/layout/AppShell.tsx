@@ -409,17 +409,18 @@ export function AppShell() {
             <Logo to="/app" />
           </div>
 
-          <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
-            {PRIMARY_NAV.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) =>
-                  cn(
-                    'relative px-5 py-3 text-[15px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/20',
-                    isActive ? 'text-ink-900' : 'text-ink-500 hover:text-ink-900',
-                  )
+          <div className="hidden rounded-xl border border-ink-200 bg-white p-1 lg:flex">
+            <nav aria-label="Main navigation" className="flex items-center gap-0.5">
+              {PRIMARY_NAV.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) =>
+                    cn(
+                      'relative rounded-lg px-4 py-2 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/20',
+                      isActive ? 'bg-ink-50 text-ink-900' : 'text-ink-500 hover:bg-ink-50 hover:text-ink-900',
+                    )
                 }
               >
                 {({ isActive }) => (
@@ -428,7 +429,7 @@ export function AppShell() {
                     <span
                       aria-hidden="true"
                       className={cn(
-                        'absolute inset-x-2 bottom-0 h-[3px] rounded-full transition-opacity',
+                        'absolute inset-x-2 bottom-0 h-[2px] rounded-full transition-opacity',
                         isActive ? 'bg-brand-500 opacity-100' : 'opacity-0',
                       )}
                     />
@@ -436,7 +437,8 @@ export function AppShell() {
                 )}
               </NavLink>
             ))}
-          </nav>
+            </nav>
+          </div>
 
           <div className="flex flex-1 items-center justify-end gap-2">
             <SearchButton />
