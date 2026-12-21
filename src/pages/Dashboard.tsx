@@ -214,8 +214,8 @@ export default function Dashboard() {
         />
         <div className="relative grid gap-6 lg:grid-cols-[1fr_auto_1fr] lg:items-center">
           <div className="min-w-0">
-            <h1 id="dashboard-greeting" className="text-[28px] font-medium leading-tight tracking-[-0.01em] sm:text-[34px]">
-              {greeting()}, {firstName}
+            <h1 id="dashboard-greeting" className="text-[30px] font-semibold leading-tight tracking-[-0.02em] sm:text-[38px]">
+              {greeting()}, {firstName}!
             </h1>
             <p className="mt-2 text-sm text-white/70">{todayLabel()}</p>
           </div>
@@ -317,7 +317,7 @@ export default function Dashboard() {
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <section className="panel p-5" aria-labelledby="revenue-title">
           <h2 id="revenue-title" className="text-sm text-ink-500">Total Revenue</h2>
-          <p className="mt-2 text-[30px] font-semibold leading-none tracking-[-0.02em] text-ink-900">{money(revenue)}</p>
+          <p className="mt-2 text-[28px] font-semibold leading-none tracking-[-0.02em] text-ink-900">{money(revenue)}</p>
           <p className="mt-3 flex flex-wrap items-center gap-1.5 text-[13px] text-ink-500">
             {income ? (
               <>
@@ -340,12 +340,12 @@ export default function Dashboard() {
           )}
         </section>
 
-        <Link to="/app/split-rules" className="tint-card group flex flex-col justify-between p-5 transition hover:border-brand-300">
-          <span className="flex items-center justify-between text-sm text-ink-700">
+        <Link to="/app/split-rules" className="panel group flex flex-col justify-between p-5 transition hover:border-brand-300">
+          <span className="flex items-center justify-between text-sm text-ink-500">
             Split Allocation <ChevronRight className="size-4 text-ink-400 transition group-hover:translate-x-0.5" aria-hidden="true" />
           </span>
           <div>
-            <p className="text-[26px] font-semibold leading-none tracking-[-0.02em] text-ink-900">{money(summary.splitAllocation.amount)}</p>
+            <p className="text-[28px] font-semibold leading-none tracking-[-0.02em] text-ink-900">{money(summary.splitAllocation.amount)}</p>
             <p className="mt-2 text-xs text-ink-500">
               Allocation Rate
               <span className="ml-2 font-medium text-success-600">↑ {summary.splitAllocation.percentOfSalary}% of Salary</span>
@@ -353,12 +353,12 @@ export default function Dashboard() {
           </div>
         </Link>
 
-        <Link to="/app/wallets" className="tint-card group flex flex-col justify-between p-5 transition hover:border-brand-300">
-          <span className="flex items-center justify-between text-sm text-ink-700">
+        <Link to="/app/wallets" className="panel group flex flex-col justify-between p-5 transition hover:border-brand-300">
+          <span className="flex items-center justify-between text-sm text-ink-500">
             Total in Vaults <ChevronRight className="size-4 text-ink-400 transition group-hover:translate-x-0.5" aria-hidden="true" />
           </span>
           <div>
-            <p className="text-[26px] font-semibold leading-none tracking-[-0.02em] text-ink-900">{money(totalVaults)}</p>
+            <p className="text-[28px] font-semibold leading-none tracking-[-0.02em] text-ink-900">{money(totalVaults)}</p>
             <p className="mt-2 text-xs text-ink-500">
               Active Vaults
               <span className="ml-2 font-medium text-ink-700">{wallets.length} Target Pockets</span>
@@ -366,13 +366,13 @@ export default function Dashboard() {
           </div>
         </Link>
 
-        <section className="tint-card flex flex-col justify-between p-5" aria-labelledby="next-split-title">
+        <section className="panel flex flex-col justify-between p-5" aria-labelledby="next-split-title">
           <div className="flex items-center justify-between gap-2">
-            <h2 id="next-split-title" className="text-sm text-ink-700">Next Split Run</h2>
+            <h2 id="next-split-title" className="text-sm text-ink-500">Next Split Run</h2>
             <ChevronRight className="size-4 text-ink-400" aria-hidden="true" />
           </div>
           <div>
-            <p className="text-[26px] font-semibold leading-tight tracking-[-0.02em] text-ink-900">
+            <p className="text-[28px] font-semibold leading-tight tracking-[-0.02em] text-ink-900">
               {nextDate ? formatDate(nextDate, 'short') : 'Not set'}
             </p>
             <p className="mt-1.5 flex items-center justify-between text-xs">
@@ -621,6 +621,7 @@ export default function Dashboard() {
               {wallets.slice(0, 4).map((wallet, index) => {
                 const Icon = WALLET_ICONS[index % WALLET_ICONS.length];
                 const selected = index === 1;
+                const light = !selected && index >= 2;
                 return (
                   <li key={wallet.id}>
                     <Link
@@ -629,25 +630,27 @@ export default function Dashboard() {
                         'group flex items-center gap-3 rounded-2xl border p-3.5 transition hover:-translate-y-0.5',
                         selected
                           ? 'border-brand-500/40 bg-gradient-to-r from-brand-600 to-brand-500 text-white shadow-pop'
-                          : 'border-white/10 bg-[#171918] text-white hover:bg-[#1f2120]',
+                          : light
+                            ? 'border-ink-200 bg-white text-ink-900 hover:bg-ink-50'
+                            : 'border-white/10 bg-[#171918] text-white hover:bg-[#1f2120]',
                       )}
                     >
                       <span
                         className={cn(
                           'flex size-11 shrink-0 items-center justify-center rounded-xl shadow-sm',
-                          selected ? 'bg-white/20 text-white' : 'bg-white/10 text-white',
+                          selected ? 'bg-white/20 text-white' : light ? 'bg-ink-100 text-ink-700' : 'bg-white/10 text-white',
                         )}
                       >
                         <Icon className="size-5" aria-hidden="true" />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold">{wallet.name}</span>
-                        <span className={cn('block truncate text-xs', selected ? 'text-white/80' : 'text-white/60')}>
+                        <span className={cn('block truncate text-xs', selected ? 'text-white/80' : light ? 'text-ink-500' : 'text-white/60')}>
                           {wallet.category?.name}
                         </span>
                       </span>
                       <span className="shrink-0 text-sm font-semibold tabular-nums">{money(wallet.balance)}</span>
-                      <ChevronRight className="size-4 shrink-0 text-white/60 transition group-hover:translate-x-0.5" aria-hidden="true" />
+                      <ChevronRight className={cn('size-4 shrink-0 transition group-hover:translate-x-0.5', selected ? 'text-white/60' : light ? 'text-ink-400' : 'text-white/60')} aria-hidden="true" />
                     </Link>
                   </li>
                 );
