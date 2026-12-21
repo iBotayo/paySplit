@@ -26,6 +26,7 @@ import SplitRunDetail from './pages/SplitRunDetail';
 import Notifications from './pages/Notifications';
 import Settings from './pages/Settings';
 import Kyc from './pages/Kyc';
+import Analytics from './pages/Analytics';
 import NotFound from './pages/NotFound';
 
 function ScrollToTop() {
@@ -89,6 +90,7 @@ export default function App() {
             <Route path="split-runs" element={<SplitRuns />} />
             <Route path="split-runs/:id" element={<SplitRunDetail />} />
             <Route path="notifications" element={<Notifications />} />
+            <Route path="analytics" element={<Analytics />} />
             <Route path="settings" element={<Settings />} />
             <Route path="kyc" element={<Kyc />} />
           </Route>

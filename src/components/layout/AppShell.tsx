@@ -4,55 +4,43 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Bell,
   BellRing,
+  ChartNoAxesColumn,
   CheckCheck,
   ChevronDown,
   CircleUserRound,
-  LayoutDashboard,
+  History,
   LogOut,
   Menu,
-  PiggyBank,
-  ReceiptText,
-  Send,
-  Settings,
+  Search,
   ShieldCheck,
-  Split,
   Users,
   X,
-  Zap,
 } from 'lucide-react';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { cn } from '../../lib/cn';
 import { formatTimeAgo, kycStatusLabel } from '../../lib/format';
 import type { NotificationsResponse } from '../../lib/types';
-import { Logo, LogoMark } from '../ui/Logo';
+import { Logo } from '../ui/Logo';
 import { Avatar } from '../ui/Avatar';
 import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 
-const NAV_SECTIONS: Array<{
-  label: string;
-  items: Array<{ to: string; label: string; icon: typeof LayoutDashboard; end?: boolean }>;
-}> = [
-  {
-    label: 'Overview',
-    items: [
-      { to: '/app', label: 'Dashboard', icon: LayoutDashboard, end: true },
-      { to: '/app/transactions', label: 'Transactions', icon: ReceiptText },
-      { to: '/app/split-rules', label: 'Split Rules', icon: Split },
-      { to: '/app/wallets', label: 'Wallets', icon: PiggyBank },
-      { to: '/app/beneficiaries', label: 'Beneficiaries', icon: Users },
-    ],
-  },
-  {
-    label: 'Account',
-    items: [
-      { to: '/app/kyc', label: 'Verification', icon: ShieldCheck },
-      { to: '/app/notifications', label: 'Notifications', icon: Bell },
-      { to: '/app/settings', label: 'Settings', icon: Settings },
-    ],
-  },
+const PRIMARY_NAV: Array<{ to: string; label: string; end?: boolean }> = [
+  { to: '/app', label: 'Dashboard', end: true },
+  { to: '/app/transactions', label: 'Transactions' },
+  { to: '/app/wallets', label: 'My Wallet' },
+  { to: '/app/split-rules', label: 'Split Rules' },
+];
+
+const MORE_NAV: Array<{ to: string; label: string; icon: typeof Bell }> = [
+  { to: '/app/notifications', label: 'Notifications', icon: Bell },
+  { to: '/app/split-runs', label: 'Split history', icon: History },
+  { to: '/app/analytics', label: 'Analytics', icon: ChartNoAxesColumn },
+  { to: '/app/beneficiaries', label: 'Beneficiaries', icon: Users },
+  { to: '/app/kyc', label: 'Verification', icon: ShieldCheck },
+  { to: '/app/settings', label: 'Profile & settings', icon: CircleUserRound },
 ];
 
 function useOutsideClose(open: boolean, onClose: () => void) {
@@ -75,106 +63,6 @@ function useOutsideClose(open: boolean, onClose: () => void) {
     };
   }, [open, onClose]);
   return ref;
-}
-
-function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
-  const { user, kycApproved } = useAuth();
-  const { data: bell } = useQuery({
-    queryKey: ['notifications', 'bell'],
-    queryFn: () => api<NotificationsResponse>('/notifications', { query: { limit: 1 } }),
-    staleTime: 30000,
-  });
-  const unread = bell?.unreadCount ?? 0;
-  const approved = kycApproved || user?.kycStatus === 'approved';
-  const pending = user && !approved;
-
-  return (
-    <div className="flex h-full flex-col">
-      <div className="flex h-[72px] shrink-0 items-center px-5">
-        <Logo to="/app" />
-      </div>
-
-      <nav className="flex-1 overflow-y-auto px-3 pb-4" aria-label="Main navigation">
-        {NAV_SECTIONS.map((section) => (
-          <div key={section.label} className="mb-5">
-            <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-400">{section.label}</p>
-            <ul className="space-y-0.5">
-              {section.items.map((item) => (
-                <li key={item.to}>
-                  <NavLink
-                    to={item.to}
-                    end={item.end}
-                    onClick={onNavigate}
-                    className={({ isActive }) =>
-                      cn(
-                        'group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/20',
-                        isActive
-                          ? 'bg-brand-50 text-brand-700'
-                          : 'text-ink-600 hover:bg-ink-50 hover:text-ink-900',
-                      )
-                    }
-                  >
-                    {({ isActive }) => (
-                      <>
-                        <item.icon
-                          className={cn('size-[18px] shrink-0', isActive ? 'text-brand-600' : 'text-ink-400 group-hover:text-ink-600')}
-                          aria-hidden="true"
-                        />
-                        <span className="flex-1">{item.label}</span>
-                        {item.to === '/app/notifications' && unread > 0 && (
-                          <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-500 px-1.5 text-[11px] font-semibold text-white">
-                            {unread > 99 ? '99+' : unread}
-                          </span>
-                        )}
-                        {item.to === '/app/kyc' && pending && (
-                          <span
-                            className={cn(
-                              'size-2 rounded-full',
-                              user?.kycStatus === 'action_required' || user?.kycStatus === 'rejected'
-                                ? 'bg-danger-500'
-                                : 'bg-warn-500',
-                            )}
-                            aria-label={`Verification status: ${kycStatusLabel(user?.kycStatus)}`}
-                          />
-                        )}
-                      </>
-                    )}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </nav>
-
-      <div className="border-t border-ink-200 p-4">
-        {approved ? (
-          <div className="flex items-center gap-3 rounded-xl bg-success-50 px-3 py-2.5">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-success-100 text-success-700">
-              <ShieldCheck className="size-4" aria-hidden="true" />
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-[13px] font-semibold text-success-700">Identity verified</p>
-              <p className="truncate text-xs text-success-600">All features unlocked</p>
-            </div>
-          </div>
-        ) : (
-          <Link
-            to="/app/kyc"
-            onClick={onNavigate}
-            className="block rounded-xl border border-warn-500/25 bg-warn-50 px-3 py-2.5 transition hover:border-warn-500/40"
-          >
-            <p className="flex items-center gap-1.5 text-[13px] font-semibold text-warn-700">
-              <ShieldCheck className="size-4" aria-hidden="true" /> Finish verification
-            </p>
-            <p className="mt-0.5 text-xs leading-5 text-warn-700/80">
-              {kycStatusLabel(user?.kycStatus)} — verify your identity to unlock money movement.
-            </p>
-          </Link>
-        )}
-      </div>
-    </div>
-  );
 }
 
 function NotificationsBell() {
@@ -213,14 +101,14 @@ function NotificationsBell() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="relative inline-flex size-10 items-center justify-center rounded-xl text-ink-600 transition hover:bg-ink-100 hover:text-ink-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
+        className="relative inline-flex size-10 items-center justify-center rounded-xl border border-ink-200 bg-white text-ink-700 transition hover:bg-ink-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
         aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
         aria-expanded={open}
         aria-haspopup="true"
       >
-        <Bell className="size-5" aria-hidden="true" />
+        <Bell className="size-[18px]" aria-hidden="true" />
         {unread > 0 && (
-          <span className="absolute right-1.5 top-1.5 inline-flex min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-danger-500 px-1 text-[10px] font-bold leading-4 text-white">
+          <span className="absolute -right-1 -top-1 inline-flex min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-danger-500 px-1 text-[10px] font-bold leading-4 text-white">
             {unread > 99 ? '99+' : unread}
           </span>
         )}
@@ -270,12 +158,8 @@ function NotificationsBell() {
                       >
                         <span className={cn('mt-1.5 size-2 shrink-0 rounded-full', isRead ? 'bg-transparent' : 'bg-brand-500')} aria-hidden="true" />
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[13px] font-semibold text-ink-900">
-                            {n.title || 'Notification'}
-                          </span>
-                          <span className="mt-0.5 line-clamp-2 block text-xs leading-5 text-ink-500">
-                            {n.message || n.body || ''}
-                          </span>
+                          <span className="block truncate text-[13px] font-semibold text-ink-900">{n.title || 'Notification'}</span>
+                          <span className="mt-0.5 line-clamp-2 block text-xs leading-5 text-ink-500">{n.message || n.body || ''}</span>
                           <span className="mt-1 block text-[11px] text-ink-400">{formatTimeAgo(n.createdAt)}</span>
                         </span>
                       </button>
@@ -298,9 +182,10 @@ function NotificationsBell() {
   );
 }
 
-function ProfileMenu({ onSignOut }: { onSignOut: () => void }) {
+function SearchButton() {
   const [open, setOpen] = useState(false);
-  const { user } = useAuth();
+  const [term, setTerm] = useState('');
+  const navigate = useNavigate();
   const ref = useOutsideClose(open, () => setOpen(false));
 
   return (
@@ -308,48 +193,89 @@ function ProfileMenu({ onSignOut }: { onSignOut: () => void }) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 rounded-xl p-1 pr-2 transition hover:bg-ink-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
+        className="inline-flex size-10 items-center justify-center rounded-xl border border-ink-200 bg-white text-ink-700 transition hover:bg-ink-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
+        aria-label="Search transactions"
+        aria-expanded={open}
+      >
+        <Search className="size-[18px]" aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="absolute right-0 z-50 mt-2 w-[min(92vw,340px)] rounded-2xl border border-ink-200 bg-white p-3 shadow-pop animate-slide-up">
+          <form
+            role="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              setOpen(false);
+              navigate(term.trim() ? `/app/transactions?search=${encodeURIComponent(term.trim())}` : '/app/transactions');
+              setTerm('');
+            }}
+          >
+            <label htmlFor="global-search" className="sr-only">
+              Search transactions
+            </label>
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-400" aria-hidden="true" />
+              <input
+                id="global-search"
+                type="search"
+                autoFocus
+                value={term}
+                onChange={(e) => setTerm(e.target.value)}
+                placeholder="Search transactions, references…"
+                className="input-base h-11 pl-9 text-sm"
+              />
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ProfileMenu({ onSignOut }: { onSignOut: () => void }) {
+  const [open, setOpen] = useState(false);
+  const { user, kycApproved } = useAuth();
+  const ref = useOutsideClose(open, () => setOpen(false));
+  const approved = kycApproved || user?.kycStatus === 'approved';
+  const displayName = user ? user.firstName : 'Account';
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="flex items-center gap-2 rounded-xl border border-ink-200 bg-white py-1.5 pl-1.5 pr-2 transition hover:bg-ink-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
         aria-expanded={open}
         aria-haspopup="true"
         aria-label="Account menu"
       >
-        <Avatar firstName={user?.firstName} lastName={user?.lastName} src={user?.profileImageUrl} size="sm" />
-        <span className="hidden min-w-0 text-left sm:block">
-          <span className="block max-w-[120px] truncate text-[13px] font-semibold leading-4 text-ink-900">
-            {user ? `${user.firstName} ${user.lastName}` : 'Account'}
-          </span>
-          <span className="block max-w-[120px] truncate text-[11px] leading-4 text-ink-500">{user?.email}</span>
-        </span>
-        <ChevronDown className="hidden size-4 text-ink-400 sm:block" aria-hidden="true" />
+        <Avatar firstName={user?.firstName} lastName={user?.lastName} src={user?.profileImageUrl} size="sm" className="size-7 text-[11px]" />
+        <span className="hidden max-w-[110px] truncate text-sm font-medium text-ink-900 sm:block">{displayName}</span>
+        <ChevronDown className="hidden size-3.5 text-ink-400 sm:block" aria-hidden="true" />
       </button>
       {open && (
         <div className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-pop animate-slide-up">
           <div className="border-b border-ink-100 px-4 py-3">
-            <p className="truncate text-sm font-semibold text-ink-900">
-              {user ? `${user.firstName} ${user.lastName}` : 'Your account'}
-            </p>
+            <p className="truncate text-sm font-semibold text-ink-900">{user ? `${user.firstName} ${user.lastName}` : 'Your account'}</p>
             <p className="truncate text-xs text-ink-500">{user?.email}</p>
             <div className="mt-2">
-              <Badge tone={user?.kycStatus === 'approved' ? 'success' : 'pending'} dot>
-                {user?.kycStatus === 'approved' ? 'Verified' : kycStatusLabel(user?.kycStatus)}
+              <Badge tone={approved ? 'success' : 'pending'} dot>
+                {approved ? 'Verified' : kycStatusLabel(user?.kycStatus)}
               </Badge>
             </div>
           </div>
           <div className="p-1.5">
-            <Link
-              to="/app/settings"
-              onClick={() => setOpen(false)}
-              className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium text-ink-700 transition hover:bg-ink-50"
-            >
-              <CircleUserRound className="size-4 text-ink-400" aria-hidden="true" /> Profile & settings
-            </Link>
-            <Link
-              to="/app/kyc"
-              onClick={() => setOpen(false)}
-              className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium text-ink-700 transition hover:bg-ink-50"
-            >
-              <ShieldCheck className="size-4 text-ink-400" aria-hidden="true" /> Verification
-            </Link>
+            {MORE_NAV.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium text-ink-700 transition hover:bg-ink-50"
+              >
+                <item.icon className="size-4 text-ink-400" aria-hidden="true" />
+                {item.label}
+              </Link>
+            ))}
             <button
               type="button"
               onClick={() => {
@@ -367,18 +293,78 @@ function ProfileMenu({ onSignOut }: { onSignOut: () => void }) {
   );
 }
 
-function usePageTitle() {
-  const { pathname } = useLocation();
-  if (pathname === '/app') return 'Dashboard';
-  if (pathname.startsWith('/app/transactions')) return 'Transactions';
-  if (pathname.startsWith('/app/wallets')) return 'Wallets';
-  if (pathname.startsWith('/app/beneficiaries')) return 'Beneficiaries';
-  if (pathname.startsWith('/app/split-rules')) return 'Split Rules';
-  if (pathname.startsWith('/app/split-runs')) return 'Split History';
-  if (pathname.startsWith('/app/notifications')) return 'Notifications';
-  if (pathname.startsWith('/app/settings')) return 'Settings';
-  if (pathname.startsWith('/app/kyc')) return 'Verification';
-  return 'PaySplit';
+function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { user, kycApproved } = useAuth();
+  const { data: bell } = useQuery({
+    queryKey: ['notifications', 'bell'],
+    queryFn: () => api<NotificationsResponse>('/notifications', { query: { limit: 1 } }),
+    staleTime: 30000,
+    enabled: open,
+  });
+  const unread = bell?.unreadCount ?? 0;
+  const approved = kycApproved || user?.kycStatus === 'approved';
+
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-[60] lg:hidden">
+      <div className="absolute inset-0 bg-ink-900/40 animate-fade-in" onClick={onClose} aria-hidden="true" />
+      <div className="absolute inset-y-0 left-0 w-[290px] max-w-[86vw] overflow-y-auto bg-white p-5 shadow-pop" role="dialog" aria-modal="true" aria-label="Navigation menu">
+        <div className="flex items-center justify-between">
+          <Logo to="/app" />
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex size-9 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100"
+            aria-label="Close navigation"
+          >
+            <X className="size-5" aria-hidden="true" />
+          </button>
+        </div>
+        <nav className="mt-6" aria-label="Main navigation">
+          <ul className="space-y-1">
+            {PRIMARY_NAV.map((item) => (
+              <li key={item.to}>
+                <NavLink
+                  to={item.to}
+                  end={item.end}
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    cn(
+                      'block rounded-xl px-4 py-3 text-[15px] font-medium transition',
+                      isActive ? 'bg-brand-50 text-brand-700' : 'text-ink-700 hover:bg-ink-50',
+                    )
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 px-4 pb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-400">More</p>
+          <ul className="space-y-0.5">
+            {MORE_NAV.map((item) => (
+              <li key={item.to}>
+                <NavLink
+                  to={item.to}
+                  onClick={onClose}
+                  className="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium text-ink-600 transition hover:bg-ink-50"
+                >
+                  <item.icon className="size-[18px] text-ink-400" aria-hidden="true" />
+                  <span className="flex-1">{item.label}</span>
+                  {item.to === '/app/notifications' && unread > 0 && (
+                    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-500 px-1.5 text-[11px] font-semibold text-white">
+                      {unread > 99 ? '99+' : unread}
+                    </span>
+                  )}
+                  {item.to === '/app/kyc' && !approved && <span className="size-2 rounded-full bg-warn-500" aria-label="Verification pending" />}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </div>
+  );
 }
 
 export function AppShell() {
@@ -387,7 +373,6 @@ export function AppShell() {
   const [signingOut, setSigningOut] = useState(false);
   const { signOut, user } = useAuth();
   const location = useLocation();
-  const title = usePageTitle();
 
   useEffect(() => {
     setMobileOpen(false);
@@ -409,32 +394,9 @@ export function AppShell() {
         Skip to main content
       </a>
 
-      {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[256px] border-r border-ink-200 bg-white lg:block">
-        <SidebarContent />
-      </aside>
-
-      {/* Mobile drawer */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-[60] lg:hidden">
-          <div className="absolute inset-0 bg-ink-900/45 backdrop-blur-[2px] animate-fade-in" onClick={() => setMobileOpen(false)} aria-hidden="true" />
-          <div className="absolute inset-y-0 left-0 w-[280px] max-w-[85vw] bg-white shadow-pop animate-slide-up" role="dialog" aria-modal="true" aria-label="Navigation menu">
-            <button
-              type="button"
-              onClick={() => setMobileOpen(false)}
-              className="absolute right-3 top-4 inline-flex size-9 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100"
-              aria-label="Close navigation"
-            >
-              <X className="size-5" aria-hidden="true" />
-            </button>
-            <SidebarContent onNavigate={() => setMobileOpen(false)} />
-          </div>
-        </div>
-      )}
-
-      <div className="lg:pl-[256px]">
-        <header className="sticky top-0 z-30 flex h-[68px] items-center justify-between gap-3 border-b border-ink-200 bg-white/90 px-4 backdrop-blur sm:px-6 lg:px-8">
-          <div className="flex min-w-0 items-center gap-3">
+      <header className="sticky top-0 z-40 border-b border-ink-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex h-[66px] w-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-8">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
@@ -444,43 +406,51 @@ export function AppShell() {
             >
               <Menu className="size-5" aria-hidden="true" />
             </button>
-            <Link to="/app" className="flex items-center gap-2 lg:hidden" aria-label="PaySplit dashboard">
-              <LogoMark className="size-8" />
-            </Link>
-            <div className="hidden min-w-0 items-center gap-2 text-sm lg:flex">
-              <span className="text-ink-400">PaySplit</span>
-              <span className="text-ink-300" aria-hidden="true">
-                /
-              </span>
-              <span className="truncate font-semibold text-ink-900">{title}</span>
-            </div>
-            <h1 className="truncate text-base font-semibold text-ink-900 lg:hidden">{title}</h1>
+            <Logo to="/app" />
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-2">
-            <Link
-              to="/app/split-rules"
-              className="hidden h-10 items-center gap-2 rounded-xl bg-brand-500 px-4 text-[13px] font-medium text-white shadow-sm transition hover:bg-brand-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25 sm:inline-flex"
-            >
-              <Zap className="size-4" aria-hidden="true" /> Run Now
-            </Link>
+          <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
+            {PRIMARY_NAV.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  cn(
+                    'relative px-5 py-3 text-[15px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/20',
+                    isActive ? 'text-ink-900' : 'text-ink-500 hover:text-ink-900',
+                  )
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    {item.label}
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'absolute inset-x-2 bottom-0 h-[3px] rounded-full transition-opacity',
+                        isActive ? 'bg-brand-500 opacity-100' : 'opacity-0',
+                      )}
+                    />
+                  </>
+                )}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="flex flex-1 items-center justify-end gap-2">
+            <SearchButton />
             <NotificationsBell />
-            <span className="mx-1 hidden h-6 w-px bg-ink-200 sm:block" aria-hidden="true" />
             <ProfileMenu onSignOut={() => setSignOutOpen(true)} />
           </div>
-        </header>
+        </div>
+      </header>
 
-        <main id="main-content" className="mx-auto w-full max-w-[1280px] px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
-          <Outlet />
-        </main>
+      <MobileDrawer open={mobileOpen} onClose={() => setMobileOpen(false)} />
 
-        <footer className="mx-auto flex w-full max-w-[1280px] flex-col items-center justify-between gap-2 px-4 pb-6 text-xs text-ink-400 sm:flex-row sm:px-6 lg:px-8">
-          <p>© {new Date().getFullYear()} PaySplit. All amounts in Nigerian Naira (₦).</p>
-          <p className="flex items-center gap-1.5">
-            <Send className="size-3.5" aria-hidden="true" /> Salary splitting made automatic
-          </p>
-        </footer>
-      </div>
+      <main id="main-content" className="mx-auto w-full max-w-[1440px] px-4 pb-14 pt-7 sm:px-8">
+        <Outlet />
+      </main>
 
       <Modal
         open={signOutOpen}
@@ -499,6 +469,7 @@ export function AppShell() {
           </>
         }
       >
+        <span className="sr-only">Confirm sign out</span>
       </Modal>
     </div>
   );

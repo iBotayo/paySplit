@@ -65,11 +65,6 @@ function isPassed(status?: string | null) {
 }
 
 const STEP_ORDER: StepKey[] = ['profile', 'identity', 'liveness'];
-const STEP_META: Record<StepKey, { title: string; short: string; icon: typeof UserRound }> = {
-  profile: { title: 'Profile basics', short: 'Profile', icon: UserRound },
-  identity: { title: 'Identity verification', short: 'Identity', icon: IdCard },
-  liveness: { title: 'Liveness check', short: 'Liveness', icon: ScanFace },
-};
 
 export default function Kyc() {
   const { refresh, kycApproved, user } = useAuth();
@@ -153,10 +148,10 @@ export default function Kyc() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div>
       <PageHeader
-        title="Verification"
-        description="Verify your identity to get your dedicated salary account and unlock money movement: wallets funding, split rules, beneficiary transfers and more."
+        title="Complete KYC"
+        breadcrumb={[{ label: 'Dashboard', to: '/app' }, { label: 'Onboarding' }]}
         actions={
           <Badge tone={statusTone(status.kycStatus)} icon>
             {kycStatusLabel(status.kycStatus)}
@@ -166,12 +161,12 @@ export default function Kyc() {
 
       {approved ? (
         <div className="space-y-5">
-          <section className="card overflow-hidden">
-            <div className="border-b border-ink-100 bg-gradient-to-br from-success-50 to-white px-5 py-8 text-center sm:px-8">
+          <section className="panel overflow-hidden">
+            <div className="border-b border-ink-100 bg-gradient-to-br from-success-50 to-white px-5 py-10 text-center sm:px-8">
               <span className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-white text-success-600 shadow-card">
                 <BadgeCheck className="size-8" aria-hidden="true" />
               </span>
-              <h2 className="mt-4 text-xl font-semibold tracking-[-0.01em] text-ink-900">Your identity is approved</h2>
+              <h2 className="mt-4 text-[22px] font-medium tracking-[-0.01em] text-ink-900">Your identity is approved</h2>
               <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-ink-500">
                 All mandatory checks passed. Your salary account and financial features are unlocked. Your salary account is provisioned automatically once eligible.
               </p>
@@ -204,118 +199,160 @@ export default function Kyc() {
           )}
         </div>
       ) : (
-        <div className="space-y-5">
-          {/* Stepper */}
-          <ol className="card grid grid-cols-3 overflow-hidden" aria-label="Verification steps">
-            {STEP_ORDER.map((key, index) => {
-              const meta = STEP_META[key];
-              const done = stepCompleted[key];
-              const active = key === step;
-              const reachable = index <= highestReachable || done;
-              return (
-                <li key={key} className="relative">
+        <div className="panel p-3 sm:p-4">
+          <div className="grid gap-4 lg:grid-cols-[minmax(300px,430px)_1fr]">
+            {/* Left panel — step artwork and progress */}
+            <aside className="flex flex-col items-center rounded-2xl bg-gradient-to-b from-[#EAF6FF] via-[#F4FAFF] to-[#FBFDFF] px-6 py-10 text-center">
+              <span className="relative mb-8 inline-flex size-[92px] items-center justify-center rounded-2xl border border-white bg-white/70 text-brand-500 shadow-[0_10px_30px_-12px_rgba(51,167,245,0.45)]" aria-hidden="true">
+                <span className="absolute -left-2.5 top-3 h-[62px] w-16 rounded-lg border border-brand-100 bg-white/70" />
+                <span className="absolute -right-2.5 top-5 h-[62px] w-16 rounded-lg border border-brand-100 bg-white/70" />
+                <IdCard className="relative size-11" strokeWidth={1.4} />
+              </span>
+              <ol className="w-full max-w-[280px] space-y-6" aria-label="Verification steps">
+                {STEP_ORDER.map((key, index) => {
+                  const done = stepCompleted[key];
+                  const active = key === step;
+                  const reachable = index <= highestReachable || done;
+                  const label = key === 'profile' ? 'Profile Basics' : key === 'identity' ? 'Identity Verification' : 'Biometrics Liveness';
+                  return (
+                    <li key={key}>
+                      <button
+                        type="button"
+                        disabled={!reachable || active}
+                        onClick={() => reachable && setStep(key)}
+                        aria-current={active ? 'step' : undefined}
+                        className={cn(
+                          'group mx-auto flex w-full flex-col items-center gap-2',
+                          reachable && !active ? 'cursor-pointer' : 'cursor-default',
+                          !reachable && 'cursor-not-allowed',
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            'flex size-6 items-center justify-center rounded-full border transition',
+                            done
+                              ? 'border-brand-500 bg-brand-500 text-white'
+                              : active
+                                ? 'border-brand-500 bg-brand-50 text-brand-500'
+                                : 'border-ink-300 bg-white text-ink-400',
+                          )}
+                        >
+                          <Check className="size-3.5" aria-hidden="true" />
+                        </span>
+                        <span className={cn('text-[15px] font-medium transition', active ? 'text-brand-500' : done ? 'text-ink-600' : 'text-ink-400', reachable && !active && 'group-hover:text-brand-500')}>
+                          {label}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+              <p className="mt-10 max-w-[250px] text-sm leading-6 text-ink-700">
+                We&apos;ll use this number for verification and messages about your account.
+              </p>
+            </aside>
+
+            {/* Right panel — step form */}
+            <div className="flex min-w-0 flex-col">
+              <div className="flex items-center justify-between px-2 py-2.5 sm:px-4">
+                <button
+                  type="button"
+                  disabled={step === 'profile'}
+                  onClick={() => {
+                    const idx = STEP_ORDER.indexOf(step);
+                    if (idx > 0) setStep(STEP_ORDER[idx - 1]);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg py-1 pr-2 text-sm text-ink-500 transition hover:text-ink-900 disabled:invisible"
+                >
+                  <svg viewBox="0 0 16 16" className="size-4" fill="none" aria-hidden="true">
+                    <path d="M10 3.5 5.5 8l4.5 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  Previous
+                </button>
+                {step !== 'liveness' && !stepCompleted.liveness && (
                   <button
                     type="button"
-                    disabled={!reachable || active}
-                    onClick={() => reachable && setStep(key)}
-                    aria-current={active ? 'step' : undefined}
-                    className={cn(
-                      'flex w-full flex-col items-center gap-1.5 px-2 py-4 text-center transition sm:flex-row sm:gap-3 sm:px-5 sm:text-left',
-                      active && 'bg-brand-50/70',
-                      reachable && !active && 'hover:bg-ink-50',
-                      !reachable && 'cursor-not-allowed opacity-55',
-                    )}
+                    onClick={() => {
+                      const idx = STEP_ORDER.indexOf(step);
+                      if (idx < STEP_ORDER.length - 1) setStep(STEP_ORDER[idx + 1]);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg py-1 pl-2 text-sm font-medium text-brand-500 transition hover:text-brand-700"
                   >
-                    <span
-                      className={cn(
-                        'flex size-9 shrink-0 items-center justify-center rounded-xl text-sm font-semibold',
-                        done ? 'bg-success-100 text-success-700' : active ? 'bg-brand-500 text-white' : 'bg-ink-100 text-ink-500',
-                      )}
-                    >
-                      {done ? <Check className="size-4" aria-hidden="true" /> : <meta.icon className="size-4" aria-hidden="true" />}
-                    </span>
-                    <span className="min-w-0">
-                      <span className={cn('block text-[10px] font-semibold uppercase tracking-wide sm:text-[11px]', active ? 'text-brand-700' : done ? 'text-success-600' : 'text-ink-400')}>
-                        Step {index + 1}
-                      </span>
-                      <span className={cn('block truncate text-[13px] font-semibold sm:text-sm', active ? 'text-brand-900' : 'text-ink-800')}>
-                        <span className="sm:hidden">{meta.short}</span>
-                        <span className="hidden sm:inline">{meta.title}</span>
-                      </span>
-                    </span>
+                    Skip step
+                    <svg viewBox="0 0 16 16" className="size-4" fill="none" aria-hidden="true">
+                      <path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
                   </button>
-                  {index < STEP_ORDER.length - 1 && (
-                    <span
-                      className={cn('absolute right-0 top-1/2 hidden h-8 w-px -translate-y-1/2 sm:block', done ? 'bg-success-200' : 'bg-ink-200')}
-                      aria-hidden="true"
-                    />
+                )}
+              </div>
+
+              {(status.kycStatus === 'pending_review' || status.kycStatus === 'pending' ||
+                (status.steps.identity.retryAvailableAt && new Date(status.steps.identity.retryAvailableAt).getTime() > Date.now())) && (
+                <div className="space-y-3 px-2 pb-4 sm:px-4">
+                  {(status.kycStatus === 'pending_review' || status.kycStatus === 'pending') && (
+                    <InlineAlert tone="warning" title="Your verification is pending review" className="!border-warn-500/25 !bg-warn-50 !text-warn-700">
+                      Your checks were submitted and are awaiting a provider result. Pending is not approval — money movement stays locked until the status becomes Approved. We will notify you when it changes.
+                    </InlineAlert>
                   )}
-                </li>
-              );
-            })}
-          </ol>
+                  {status.steps.identity.retryAvailableAt && new Date(status.steps.identity.retryAvailableAt).getTime() > Date.now() && (
+                    <InlineAlert tone="warning" title="Identity verification is on a short cooldown">
+                      Too many attempts were made. You can try again after {formatDateTime(status.steps.identity.retryAvailableAt)}.
+                    </InlineAlert>
+                  )}
+                </div>
+              )}
 
-          {status.kycStatus === 'pending_review' || status.kycStatus === 'pending' ? (
-            <InlineAlert tone="warning" title="Your verification is pending review" className="!border-warn-500/25 !bg-warn-50 !text-warn-700">
-              Your checks were submitted and are awaiting a provider result. Pending is not approval — money movement stays locked until the status becomes Approved. We will notify you when it changes.
-            </InlineAlert>
-          ) : null}
+              <section className="flex flex-1 flex-col rounded-3xl border border-ink-200 bg-white p-5 sm:p-9">
+                {step === 'profile' && (
+                  <ProfileStep
+                    status={status}
+                    countries={countries}
+                    onDone={async () => {
+                      await invalidateAll();
+                      setStep('identity');
+                    }}
+                  />
+                )}
+                {step === 'identity' && (
+                  <IdentityStep
+                    status={status}
+                    profileCountry={profileCountry}
+                    region={region}
+                    onDone={async () => {
+                      await invalidateAll();
+                      setStep('liveness');
+                    }}
+                    onApproved={onApproved}
+                    onGoProfile={() => setStep('profile')}
+                    onGoLiveness={() => setStep('liveness')}
+                  />
+                )}
+                {step === 'liveness' && (
+                  <LivenessStep
+                    status={status}
+                    onApproved={onApproved}
+                    onSubmitted={invalidateAll}
+                    onBack={() => setStep('identity')}
+                  />
+                )}
+              </section>
 
-          {status.steps.identity.retryAvailableAt && new Date(status.steps.identity.retryAvailableAt).getTime() > Date.now() && (
-            <InlineAlert tone="warning" title="Identity verification is on a short cooldown">
-              Too many attempts were made. You can try again after {formatDateTime(status.steps.identity.retryAvailableAt)}.
-            </InlineAlert>
-          )}
+              {step !== 'profile' && status.steps.profile.completed && (
+                <p className="mt-3 flex items-start gap-2 px-2 text-xs leading-5 text-ink-500 sm:px-4">
+                  <ShieldCheck className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+                  Your BVN or NIN is sent directly to our approved verification provider and stored masked. PaySplit never exposes it in full.
+                </p>
+              )}
 
-          <section className="card p-5 sm:p-7">
-            {step === 'profile' && (
-              <ProfileStep
-                status={status}
-                countries={countries}
-                onDone={async () => {
-                  await invalidateAll();
-                  setStep('identity');
-                }}
-              />
-            )}
-            {step === 'identity' && (
-              <IdentityStep
-                status={status}
-                profileCountry={profileCountry}
-                region={region}
-                onDone={async () => {
-                  await invalidateAll();
-                  setStep('liveness');
-                }}
-                onApproved={onApproved}
-                onGoProfile={() => setStep('profile')}
-                onGoLiveness={() => setStep('liveness')}
-              />
-            )}
-            {step === 'liveness' && (
-              <LivenessStep
-                status={status}
-                onApproved={onApproved}
-                onSubmitted={invalidateAll}
-                onBack={() => setStep('identity')}
-              />
-            )}
-          </section>
-
-          {step !== 'profile' && status.steps.profile.completed && (
-            <p className="flex items-start gap-2 text-xs leading-5 text-ink-500">
-              <ShieldCheck className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-              Your BVN or NIN is sent directly to our approved verification provider and stored masked. PaySplit never exposes it in full.
-            </p>
-          )}
-
-          {user?.kycStatus !== 'approved' && step !== 'liveness' && status.steps.profile.completed && isPassed(status.steps.identity.status) && (
-            <div className="flex justify-end">
-              <Button onClick={() => setStep('liveness')} rightIcon={<ArrowRight className="size-4" />}>
-                Continue to liveness
-              </Button>
+              {user?.kycStatus !== 'approved' && step !== 'liveness' && status.steps.profile.completed && isPassed(status.steps.identity.status) && (
+                <div className="mt-3 flex justify-end px-2 sm:px-4">
+                  <Button onClick={() => setStep('liveness')} rightIcon={<ArrowRight className="size-4" />}>
+                    Continue to liveness
+                  </Button>
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </div>
       )}
 
@@ -1221,10 +1258,10 @@ function FilePicker({
 function StepHeading({ icon, title, description }: { icon: React.ReactNode; title: string; description: string }) {
   return (
     <div className="flex items-start gap-3.5">
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">{icon}</span>
+      <span className="sr-only">{icon}</span>
       <div>
-        <h2 className="text-lg font-semibold tracking-[-0.01em] text-ink-900">{title}</h2>
-        <p className="mt-0.5 text-[13px] leading-6 text-ink-500">{description}</p>
+        <h2 className="text-[24px] font-medium leading-tight tracking-[-0.01em] text-ink-900">{title}</h2>
+        <p className="mt-1.5 text-sm leading-6 text-ink-500">{description}</p>
       </div>
     </div>
   );

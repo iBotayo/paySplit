@@ -19,31 +19,26 @@ export function AuthLayout({
   wide?: boolean;
 }) {
   return (
-    <div className="relative flex min-h-svh flex-col overflow-hidden bg-surface">
-      {/* Decorative background */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -right-32 -top-40 size-[520px] rounded-full bg-brand-100/70 blur-3xl" />
-        <div className="absolute -bottom-48 -left-32 size-[460px] rounded-full bg-brand-50 blur-3xl" />
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-200 to-transparent" />
-      </div>
-
-      <header className="relative z-10 flex items-center justify-between px-5 py-5 sm:px-8">
-        <Logo to="/" />
-        <Link
-          to={backTo}
-          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-ink-600 transition hover:bg-white hover:text-ink-900"
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          {backLabel}
-        </Link>
+    <div className="flex min-h-svh flex-col bg-surface">
+      <header className="border-b border-ink-200 bg-white">
+        <div className="mx-auto flex h-[66px] w-full max-w-[1440px] items-center justify-between px-4 sm:px-8">
+          <Logo to="/" />
+          <Link
+            to={backTo}
+            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-ink-600 transition hover:bg-ink-50 hover:text-ink-900"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            {backLabel}
+          </Link>
+        </div>
       </header>
 
-      <main className="relative z-10 flex flex-1 flex-col items-center px-4 pb-10 pt-2 sm:pt-6">
+      <main className="flex flex-1 flex-col items-center px-4 py-10 sm:py-14">
         <div className={wide ? 'w-full max-w-xl' : 'w-full max-w-[460px]'}>
-          <div className="rounded-3xl border border-white/80 bg-white/95 p-6 shadow-[0_20px_50px_-20px_rgba(16,24,40,0.18)] backdrop-blur sm:p-8">
+          <div className="rounded-3xl border border-ink-200 bg-white p-6 shadow-card sm:p-8">
             {title && (
               <div className="mb-6">
-                <h1 className="text-[26px] font-semibold leading-8 tracking-[-0.02em] text-ink-900">{title}</h1>
+                <h1 className="text-[26px] font-semibold leading-8 tracking-[-0.01em] text-ink-900">{title}</h1>
                 {subtitle && <p className="mt-2 text-[15px] leading-6 text-ink-500">{subtitle}</p>}
               </div>
             )}
@@ -56,7 +51,7 @@ export function AuthLayout({
         </div>
       </main>
 
-      <footer className="relative z-10 px-5 pb-6 text-center text-xs text-ink-500 sm:px-8">
+      <footer className="px-5 pb-6 text-center text-xs text-ink-500 sm:px-8">
         <p>
           © {new Date().getFullYear()} PaySplit ·{' '}
           <Link to="/" className="underline-offset-2 hover:text-ink-700 hover:underline">

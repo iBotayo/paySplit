@@ -5,12 +5,12 @@ export function LogoMark({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        'inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-brand-500 text-white shadow-[0_4px_10px_-2px_rgba(51,167,245,0.5)]',
+        'inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-500 text-white',
         className,
       )}
       aria-hidden="true"
     >
-      <svg viewBox="0 0 24 24" fill="none" className="size-5">
+      <svg viewBox="0 0 24 24" fill="none" className="size-[18px]">
         <path
           d="M5 8h8.2a2.6 2.6 0 1 1 0 5.2H8.5"
           stroke="currentColor"
@@ -60,11 +60,11 @@ export function Logo({
       <LogoMark className={markClassName} />
       <span
         className={cn(
-          'text-[21px] font-semibold leading-none tracking-[-0.02em]',
+          'text-[20px] font-semibold leading-none tracking-[-0.02em]',
           variant === 'light' ? 'text-white' : 'text-ink-900',
         )}
       >
-        Pay<span className="text-brand-500">Split</span>
+        PaySplit
       </span>
     </Link>
   );

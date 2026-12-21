@@ -32,8 +32,13 @@
 }
 
 @layer components {
+  /* Figma surface: white rounded panel with a thin grey border. */
+  .panel {
+    @apply rounded-3xl border border-ink-200 bg-white;
+  }
+
   .card {
-    @apply rounded-2xl border border-ink-200/80 bg-white shadow-card;
+    @apply rounded-2xl border border-ink-200 bg-white shadow-card;
   }
 
   .label {
@@ -41,7 +46,7 @@
   }
 
   .input-base {
-    @apply h-12 w-full rounded-xl border border-ink-300 bg-white px-3.5 text-[15px] text-ink-900 transition placeholder:text-ink-400 hover:border-ink-400 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15 disabled:cursor-not-allowed disabled:bg-ink-50 disabled:text-ink-500;
+    @apply h-12 w-full rounded-xl border border-ink-200 bg-white px-4 text-[15px] text-ink-900 transition placeholder:text-ink-400 hover:border-ink-300 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15 disabled:cursor-not-allowed disabled:bg-ink-50 disabled:text-ink-500;
   }
 
   .skeleton {
@@ -56,11 +61,16 @@
   }
 
   .table-th {
-    @apply whitespace-nowrap px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-ink-500;
+    @apply whitespace-nowrap px-5 py-3.5 text-left text-[13px] font-medium text-ink-500;
   }
 
   .table-td {
-    @apply px-4 py-3.5 text-sm text-ink-700;
+    @apply px-5 py-4 text-sm text-ink-800;
+  }
+
+  /* Light blue gradient cards used on the Figma dashboard and destination pages. */
+  .tint-card {
+    @apply rounded-2xl border border-[#DDEEFB] bg-gradient-to-br from-[#EAF6FF] via-[#F4FAFF] to-white;
   }
 }
 
