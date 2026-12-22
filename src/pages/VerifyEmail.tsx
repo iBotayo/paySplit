@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, MailCheck } from 'lucide-react';
+import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import { AuthLayout } from '../components/layout/AuthLayout';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
@@ -20,7 +20,7 @@ export default function VerifyEmail() {
   const state = (location.state as LocationState | null) || {};
   const queryEmail = new URLSearchParams(location.search).get('email') || '';
   const [email] = useState(state.email || queryEmail);
-  const [emailInput, setEmailInput] = useState(seedEmail(state.email, queryEmail));
+  const [emailInput, setEmailInput] = useState(state.email || queryEmail);
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(state.notice || null);
@@ -99,27 +99,12 @@ export default function VerifyEmail() {
 
   return (
     <AuthLayout
-      title="Check your email"
-      subtitle={
-        email ? (
-          <>
-            We sent a 6-digit code to{' '}
-            <span className="font-semibold text-ink-800">{email}</span>. Enter it below to verify your email.
-          </>
-        ) : (
-          'Enter your email address and the 6-digit code we sent you.'
-        )
-      }
+      title="Please check your email"
+      subtitle={email ? <>We've sent a code to {email}</> : 'Enter your email address and the 6-digit code we sent you.'}
       backTo="/signup"
       backLabel="Use a different email"
     >
       <form onSubmit={onSubmit} noValidate className="space-y-5">
-        <div className="flex justify-center">
-          <span className="flex size-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
-            <MailCheck className="size-7" aria-hidden="true" />
-          </span>
-        </div>
-
         {!email && (
           <Input
             label="Email address"
@@ -146,17 +131,16 @@ export default function VerifyEmail() {
         )}
 
         <div>
-          <p className="label">6-digit verification code</p>
           <OtpInput value={code} onChange={(v) => setCode(v.replace(/\D/g, '').slice(0, 6))} error={!!error} disabled={submitting} />
-          <p className="mt-2 text-[13px] text-ink-500">Codes expire 10 minutes after they are sent. Check your spam folder if it has not arrived.</p>
+          <p className="mt-2 text-center text-[13px] text-ink-500">Codes expire 10 minutes after they are sent.</p>
         </div>
 
         <Button type="submit" size="lg" fullWidth loading={submitting} disabled={code.length !== 6}>
           {submitting ? 'Verifying…' : 'Verify email'}
         </Button>
 
-        <div className="text-center text-sm text-ink-500">
-          Didn't get the code?{' '}
+        <div className="text-center text-[13px] text-ink-500">
+          Didn't get a code?{' '}
           {cooldown > 0 ? (
             <span className="font-medium text-ink-700">Resend in {cooldown}s</span>
           ) : (
@@ -182,6 +166,3 @@ export default function VerifyEmail() {
   );
 }
 
-function seedEmail(a?: string, b?: string) {
-  return a || b || '';
-}

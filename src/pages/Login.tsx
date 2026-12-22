@@ -62,7 +62,7 @@ export default function Login() {
   }
 
   return (
-    <AuthLayout title="Welcome back" subtitle="Sign in to see your salary account, wallets and split rules.">
+    <AuthLayout title="Welcome back!" subtitle="Please enter your details, to log in to your account">
       <form onSubmit={onSubmit} noValidate className="space-y-5">
         {(location.state as { notice?: string } | null)?.notice && !errors.form && (
           <div className="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-[13px] leading-5 text-brand-800">
@@ -77,10 +77,10 @@ export default function Login() {
         )}
 
         <Input
-          label="Email address"
+          label="Email"
           type="email"
           autoComplete="email"
-          placeholder="you@example.com"
+          placeholder="Enter your email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           error={errors.email}
@@ -93,7 +93,7 @@ export default function Login() {
             label="Password"
             type={showPassword ? 'text' : 'password'}
             autoComplete="current-password"
-            placeholder="Enter your password"
+            placeholder="********"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             error={errors.password}
@@ -128,14 +128,14 @@ export default function Login() {
         </div>
 
         <Button type="submit" size="lg" fullWidth loading={submitting}>
-          {submitting ? 'Signing in…' : 'Sign in'}
+          {submitting ? 'Signing in…' : 'Confirm'}
         </Button>
       </form>
 
       <p className="mt-6 text-center text-sm text-ink-500">
-        New to PaySplit?{' '}
+        Don't have an account?{' '}
         <Link to="/signup" className="font-semibold text-brand-600 underline-offset-2 hover:underline">
-          Create an account
+          Create One
         </Link>
       </p>
     </AuthLayout>

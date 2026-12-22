@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { AlertCircle, AlertTriangle, ArrowRight, CheckCircle2, Info } from 'lucide-react';
+import { AlertCircle, AlertTriangle, ArrowRight, Info, Users, Wallet as WalletIcon } from 'lucide-react';
 import { api, errorMessage } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { cn } from '../../lib/cn';
 import { formatMoney, formatNumber, koboToInput, parseNairaToKobo } from '../../lib/format';
 import type { BeneficiaryRow, Income, Paged, RuleSummary, SplitRule, Wallet } from '../../lib/types';
-import { Input } from '../ui/Input';
+import { Input, Select } from '../ui/Input';
 import { Button } from '../ui/Button';
 import { KycGate } from '../common';
 import { useToast } from '../ui/Toast';
@@ -15,6 +15,8 @@ import { useToast } from '../ui/Toast';
 interface DestinationOption {
   id: string;
   name: string;
+  balance?: number;
+  bankName?: string;
   color?: string;
   existingRuleId?: string;
   existingRuleName?: string;
@@ -26,12 +28,16 @@ export function SplitRuleForm({
   onSaved,
   onCancel,
   onReconfigure,
+  hideActions = false,
+  formId,
 }: {
   initial?: SplitRule | null;
   preset?: { type: 'wallet' | 'beneficiary'; id: string } | null;
   onSaved?: (rule: SplitRule, intent: 'active' | 'paused') => void;
   onCancel?: () => void;
   onReconfigure?: (ruleId: string) => void;
+  hideActions?: boolean;
+  formId?: string;
 }) {
   const queryClient = useQueryClient();
   const { kycApproved, user, refresh } = useAuth();
@@ -116,12 +122,12 @@ export function SplitRuleForm({
     if (destType === 'wallet') {
       return wallets.map((w) => {
         const existing = rules.find((r) => r.id !== initial?.id && r.destinationType === 'wallet' && r.destination?.id === w.id);
-        return { id: w.id, name: w.name, color: w.accentHex, existingRuleId: existing?.id, existingRuleName: existing?.name };
+        return { id: w.id, name: w.name, balance: w.balance, color: w.accentHex, existingRuleId: existing?.id, existingRuleName: existing?.name };
       });
     }
     return (beneficiaries?.data ?? []).map((b) => {
       const existing = rules.find((r) => r.id !== initial?.id && r.destinationType === 'beneficiary' && r.destination?.id === b.id);
-      return { id: b.id, name: `${b.accountName} · ${b.bankName}`, color: '#8B3DF5', existingRuleId: existing?.id, existingRuleName: existing?.name };
+      return { id: b.id, name: `${b.accountName} · ${b.bankName}`, bankName: b.bankName, color: '#8B3DF5', existingRuleId: existing?.id, existingRuleName: existing?.name };
     });
   }, [destType, wallets, beneficiaries, rules, initial?.id]);
 
@@ -258,15 +264,18 @@ export function SplitRuleForm({
 
   const busy = pendingIntent !== null;
   const noDestinations = destType === 'wallet' ? wallets.length === 0 : (beneficiaries?.data?.length ?? 0) === 0;
+  const priorityOptions = Array.from({ length: 100 }, (_, i) => String(i + 1));
+  if (priority && !priorityOptions.includes(String(priority))) priorityOptions.unshift(String(priority));
 
   return (
     <form
+      id={formId}
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
         submit('active');
       }}
       noValidate
-      className="space-y-5"
+      className="space-y-4"
     >
       {errors.form && (
         <div className="flex items-start gap-2.5 rounded-xl border border-danger-500/20 bg-danger-50 px-4 py-3 text-[13px] leading-5 text-danger-700" role="alert">
@@ -275,19 +284,34 @@ export function SplitRuleForm({
         </div>
       )}
 
-      <Input
-        label="Rule name"
-        placeholder="e.g. Payment for rent"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        error={errors.name === 'duplicate' ? undefined : errors.name}
-        maxLength={80}
-        required
-      />
+      <div className="grid gap-4 sm:grid-cols-[1fr_140px]">
+        <Input
+          label="Rule Name"
+          placeholder="e.g. Payment for rent"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          error={errors.name === 'duplicate' ? undefined : errors.name}
+          maxLength={80}
+          required
+        />
+        <Select
+          label="Priority"
+          value={priority}
+          onChange={(e) => setPriority(e.target.value)}
+          error={errors.priority}
+          required
+        >
+          {priorityOptions.map((value) => (
+            <option key={value} value={value}>
+              {value}
+            </option>
+          ))}
+        </Select>
+      </div>
 
       {/* Destination */}
       <div>
-        <p className="label">Destination</p>
+        <p className="label">Destination Type <span className="text-danger-500">*</span></p>
         {destinationLocked && initial ? (
           <div className="flex items-center gap-3 rounded-xl border border-ink-200 bg-ink-50 px-4 py-3">
             <span className="size-2.5 rounded-full" style={{ backgroundColor: initial.destination.color || '#33A7F5' }} aria-hidden="true" />
@@ -300,9 +324,10 @@ export function SplitRuleForm({
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Destination type">
+            <div className="grid gap-2.5 sm:grid-cols-2" role="radiogroup" aria-label="Destination type">
               {(['wallet', 'beneficiary'] as const).map((type) => {
                 const active = destType === type;
+                const TypeIcon = type === 'wallet' ? WalletIcon : Users;
                 return (
                   <button
                     key={type}
@@ -314,13 +339,32 @@ export function SplitRuleForm({
                       setErrors((prev) => ({ ...prev, destination: undefined, destinationType: undefined }));
                     }}
                     className={cn(
-                      'flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25',
+                      'flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25',
                       active
-                        ? 'border-brand-500 bg-brand-50 text-brand-700 ring-1 ring-brand-500'
-                        : 'border-ink-200 bg-white text-ink-600 hover:border-ink-300 hover:text-ink-900',
+                        ? 'border-ink-900 bg-white ring-1 ring-ink-900'
+                        : 'border-ink-200 bg-white hover:border-ink-300',
                     )}
                   >
-                    {type === 'wallet' ? 'Move to Wallet' : 'Send to Beneficiary'}
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-ink-50 text-ink-800">
+                      <TypeIcon className="size-4" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[13px] font-semibold text-ink-900">
+                        {type === 'wallet' ? 'Move to Wallet' : 'Send to Beneficiary'}
+                      </span>
+                      <span className="block truncate text-[11px] text-ink-500">
+                        {type === 'wallet' ? 'Automated savings account' : 'Automated money payout'}
+                      </span>
+                    </span>
+                    <span
+                      className={cn(
+                        'flex size-4 shrink-0 items-center justify-center rounded-full border',
+                        active ? 'border-ink-900' : 'border-ink-300',
+                      )}
+                      aria-hidden="true"
+                    >
+                      {active && <span className="size-2 rounded-full bg-ink-900" />}
+                    </span>
                   </button>
                 );
               })}
@@ -342,7 +386,14 @@ export function SplitRuleForm({
               </div>
             ) : (
               <>
+                <label htmlFor="split-rule-destination" className="label mt-3">
+                  <span>{destType === 'wallet' ? 'Select Wallet' : 'Select Beneficiary'}</span>
+                  <span className="text-danger-500" aria-hidden="true">
+                    *
+                  </span>
+                </label>
                 <select
+                  id="split-rule-destination"
                   aria-label="Destination"
                   value={selectedId}
                   onChange={(e) => {
@@ -350,12 +401,14 @@ export function SplitRuleForm({
                     else setBeneficiaryId(e.target.value);
                     setErrors((prev) => ({ ...prev, destination: undefined }));
                   }}
-                  className={cn('input-base mt-3 cursor-pointer', errors.destination && errors.destination !== 'duplicate' && 'border-danger-500')}
+                  className={cn('input-base cursor-pointer', errors.destination && errors.destination !== 'duplicate' && 'border-danger-500')}
                 >
                   <option value="">Select a destination</option>
                   {options.map((option) => (
                     <option key={option.id} value={option.id} disabled={!!option.existingRuleId}>
-                      {option.name}
+                      {destType === 'wallet'
+                        ? `${option.name} (current bal: ${formatMoney(option.balance ?? 0)})`
+                        : option.name}
                       {option.existingRuleId ? ' — already has a rule' : ''}
                     </option>
                   ))}
@@ -394,8 +447,8 @@ export function SplitRuleForm({
 
       {/* Allocation */}
       <div>
-        <p className="label">Allocation method</p>
-        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Allocation method">
+        <p className="label">Allocation Method &amp; Value <span className="text-danger-500" aria-hidden="true">*</span></p>
+        <div className="inline-flex rounded-full bg-ink-100 p-1" role="radiogroup" aria-label="Allocation method">
           {(
             [
               { key: 'fixed', label: 'Fix Amount (₦)' },
@@ -415,10 +468,8 @@ export function SplitRuleForm({
                   setValueInput('');
                 }}
                 className={cn(
-                  'flex h-12 items-center justify-center rounded-xl border px-3 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25',
-                  active
-                    ? 'border-brand-500 bg-brand-50 text-brand-700 ring-1 ring-brand-500'
-                    : 'border-ink-200 bg-white text-ink-600 hover:border-ink-300 hover:text-ink-900',
+                  'flex h-8 items-center justify-center rounded-full px-4 text-[13px] font-medium transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25',
+                  active ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-900',
                 )}
               >
                 {item.label}
@@ -427,133 +478,53 @@ export function SplitRuleForm({
           })}
         </div>
 
-        <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_140px]">
+        <div className="mt-3">
           <Input
-            label={method === 'fixed' ? 'Amount' : 'Percentage of salary'}
+            aria-label={method === 'fixed' ? 'Amount' : 'Percentage of salary'}
             inputMode="decimal"
-            placeholder={method === 'fixed' ? '30,000' : 'e.g. 12.5'}
+            placeholder={method === 'fixed' ? 'e.g. ₦30,000' : 'e.g. 12.5'}
             value={valueInput}
             onChange={(e) => {
               if (method === 'fixed') setValueInput(formatNumber(e.target.value));
               else setValueInput(e.target.value.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1').slice(0, 6));
             }}
             error={errors.value}
-            leftIcon={
-              method === 'fixed' ? (
-                <span className="text-sm font-medium text-ink-500">₦</span>
-              ) : (
-                <span className="text-sm font-medium text-ink-500">%</span>
-              )
-            }
             hint={
               method === 'percentage'
-                ? 'Calculated from your original confirmed salary, not what is left after other rules.'
+                ? `Calculated from your original confirmed salary, not what is left after other rules.${
+                    preview.planned !== null && baseline ? ` ${valueInput}% of ${formatMoney(baseline)} = ${formatMoney(preview.planned)}.` : ''
+                  }`
                 : 'Paid only when the full amount is available at the rule’s turn.'
             }
             required
           />
-          <Input
-            label="Priority"
-            type="number"
-            min={1}
-            max={100}
-            step={1}
-            value={priority}
-            onChange={(e) => setPriority(e.target.value)}
-            error={errors.priority}
-            hint="1 runs first."
-            required
-          />
         </div>
-
-        {method === 'percentage' && preview.planned !== null && baseline && (
-          <div className="mt-3 flex items-center gap-2 rounded-xl bg-brand-50 px-3.5 py-2.5 text-[13px] text-brand-800">
-            <Info className="size-4 shrink-0" aria-hidden="true" />
-            <span>
-              {valueInput}% of {formatMoney(baseline)} = <span className="font-semibold">{formatMoney(preview.planned)}</span>
-            </span>
-          </div>
-        )}
-        {method === 'fixed' && preview.planned !== null && (
-          <div className="mt-3 flex items-center gap-2 rounded-xl bg-brand-50 px-3.5 py-2.5 text-[13px] text-brand-800">
-            <Info className="size-4 shrink-0" aria-hidden="true" />
-            <span>
-              This rule will allocate <span className="font-semibold">{formatMoney(preview.planned)}</span> each cycle.
-            </span>
-          </div>
-        )}
       </div>
 
-      {/* Allocation preview */}
-      <div className="rounded-2xl border border-ink-200 bg-ink-50/70 p-4">
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-sm font-semibold text-ink-900">Allocation preview</p>
-          {baseline !== null && (
-            <span className="text-xs text-ink-500">
-              Salary baseline: <span className="font-medium text-ink-700">{formatMoney(baseline)}</span>
+      {/* Allocation summary */}
+      <div className="space-y-2.5">
+        {overAllocated && baseline !== null ? (
+          <div className="flex items-start gap-2 rounded-xl border border-danger-500/20 bg-danger-50 px-3.5 py-3 text-[13px] leading-5 text-danger-700" role="alert">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <span>
+              These rules would allocate <span className="font-semibold">{formatMoney(totalIfActive)}</span> from your {formatMoney(baseline)} salary — over by{' '}
+              <span className="font-semibold">{formatMoney(overBy)}</span>. An active rule cannot exceed your salary — reduce an amount, or save this rule as paused.
             </span>
-          )}
-        </div>
-        {baseline === null ? (
-          <p className="mt-2 flex items-start gap-2 text-[13px] leading-5 text-ink-500">
-            <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            Set your salary income first to preview how this rule fits within your monthly salary.
-          </p>
+          </div>
         ) : (
-          <>
-            <div className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-ink-200">
-              {otherActiveRules.map((r) => {
-                const amount =
-                  typeof r.plannedAmount === 'number'
-                    ? r.plannedAmount
-                    : r.method === 'percentage' && baseline
-                      ? Math.round((baseline * r.value) / 100)
-                      : r.method === 'fixed'
-                        ? r.value
-                        : 0;
-                const pct = baseline > 0 ? Math.min(100, (amount / baseline) * 100) : 0;
-                return <span key={r.id} style={{ width: `${pct}%`, backgroundColor: r.destination?.color || '#98A2B3' }} title={`${r.name}: ${formatMoney(amount)}`} />;
-              })}
-              {plannedForThis > 0 && (
-                <span
-                  className="bg-brand-500"
-                  style={{ width: `${baseline > 0 ? Math.min(100, (plannedForThis / baseline) * 100) : 0}%` }}
-                  title={`This rule: ${formatMoney(plannedForThis)}`}
-                />
-              )}
-            </div>
-            <dl className="mt-3 space-y-1.5 text-[13px]">
-              <div className="flex items-center justify-between gap-3 text-ink-600">
-                <dt>Other active rules ({otherActiveRules.length})</dt>
-                <dd className="font-medium tabular-nums text-ink-800">{formatMoney(otherActiveTotal)}</dd>
-              </div>
-              <div className="flex items-center justify-between gap-3 text-ink-700">
-                <dt className="flex items-center gap-2">
-                  <span className="size-2 rounded-full bg-brand-500" aria-hidden="true" /> This rule
-                </dt>
-                <dd className="font-medium tabular-nums text-ink-900">{plannedForThis > 0 ? formatMoney(plannedForThis) : '—'}</dd>
-              </div>
-              <div className="flex items-center justify-between gap-3 border-t border-ink-200 pt-1.5 text-ink-600">
-                <dt>Total if active</dt>
-                <dd className="font-semibold tabular-nums text-ink-900">{formatMoney(totalIfActive)}</dd>
-              </div>
-              {overAllocated ? (
-                <div className="mt-2 flex items-start gap-2 rounded-lg bg-danger-50 px-3 py-2 text-xs leading-5 text-danger-700" role="alert">
-                  <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-                  <span>
-                    Over-allocated by <span className="font-semibold">{formatMoney(overBy)}</span>. An active rule cannot exceed your salary — reduce an amount, or save this rule as paused.
-                  </span>
-                </div>
-              ) : (
-                <div className="flex items-center justify-between gap-3 text-success-700">
-                  <dt className="flex items-center gap-1.5">
-                    <CheckCircle2 className="size-3.5" aria-hidden="true" /> Left in salary account
-                  </dt>
-                  <dd className="font-semibold tabular-nums">{formatMoney(remainder)}</dd>
-                </div>
-              )}
-            </dl>
-          </>
+          baseline !== null &&
+          plannedForThis > 0 && (
+            <p className="flex items-start gap-2 text-[13px] leading-5 text-ink-500">
+              <Info className="mt-0.5 size-4 shrink-0 text-brand-500" aria-hidden="true" />
+              <span>
+                {method === 'fixed' && preview.planned !== null && (
+                  <>This rule will allocate <span className="font-medium text-ink-800">{formatMoney(preview.planned)}</span> each cycle. </>
+                )}
+                Total active allocation: <span className="font-medium text-ink-800">{formatMoney(totalIfActive)}</span> of {formatMoney(baseline)} ·{' '}
+                <span className="font-medium text-success-700">{formatMoney(remainder ?? 0)}</span> left in salary account.
+              </span>
+            </p>
+          )
         )}
       </div>
 
@@ -561,19 +532,38 @@ export function SplitRuleForm({
         <p className="text-[13px] text-ink-500">This rule is currently paused and will not run until you activate it.</p>
       )}
 
-      <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:justify-end">
-        {onCancel && (
-          <Button variant="secondary" onClick={onCancel} disabled={busy} type="button">
-            Cancel
+      {!hideActions && (
+        <div className="space-y-3 pt-1">
+          <Button
+            type="submit"
+            size="lg"
+            fullWidth
+            loading={pendingIntent === 'active'}
+            disabled={(busy && pendingIntent !== 'active') || noDestinations}
+          >
+            {pendingIntent === 'active' ? 'Saving…' : initial ? (initial.status === 'active' ? 'Save Changes' : 'Save & Activate') : 'Activate Split Rule'}
           </Button>
-        )}
-        <Button variant="secondary" type="button" onClick={() => submit('paused')} loading={pendingIntent === 'paused'} disabled={busy && pendingIntent !== 'paused' || noDestinations}>
-          {pendingIntent === 'paused' ? 'Saving…' : 'Save as paused'}
-        </Button>
-        <Button type="submit" loading={pendingIntent === 'active'} disabled={(busy && pendingIntent !== 'active') || noDestinations}>
-          {pendingIntent === 'active' ? 'Saving…' : initial ? (initial.status === 'active' ? 'Save changes' : 'Save & activate') : 'Activate split rule'}
-        </Button>
-      </div>
+          <div className="flex items-center justify-between gap-3">
+            {onCancel ? (
+              <Button variant="ghost" size="sm" onClick={onCancel} disabled={busy} type="button">
+                Cancel
+              </Button>
+            ) : (
+              <span />
+            )}
+            <Button
+              variant="secondary"
+              size="sm"
+              type="button"
+              onClick={() => submit('paused')}
+              loading={pendingIntent === 'paused'}
+              disabled={(busy && pendingIntent !== 'paused') || noDestinations}
+            >
+              {pendingIntent === 'paused' ? 'Saving…' : 'Save as paused'}
+            </Button>
+          </div>
+        </div>
+      )}
     </form>
   );
 }

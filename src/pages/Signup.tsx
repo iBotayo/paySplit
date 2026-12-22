@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { AlertCircle, Mail, User } from 'lucide-react';
+import { AlertCircle, Mail } from 'lucide-react';
 import { AuthLayout } from '../components/layout/AuthLayout';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
@@ -58,10 +58,7 @@ export default function Signup() {
   }
 
   return (
-    <AuthLayout
-      title="Create your account"
-      subtitle="Start with your name and email. We will send a 6-digit code to verify it."
-    >
+    <AuthLayout title="Create an account" subtitle="Enter your email to create account">
       <form onSubmit={onSubmit} noValidate className="space-y-5">
         {errors.form && (
           <div className="flex items-start gap-2.5 rounded-xl border border-danger-500/20 bg-danger-50 px-4 py-3 text-[13px] leading-5 text-danger-700" role="alert">
@@ -82,18 +79,18 @@ export default function Signup() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Input
-            label="First name"
+            label="First Name"
             autoComplete="given-name"
-            placeholder="e.g. Tolu"
+            placeholder="Enter first name"
             value={firstName}
             onChange={(e) => setFirstName(e.target.value)}
             error={errors.firstName}
             required
           />
           <Input
-            label="Last name"
+            label="Last Name"
             autoComplete="family-name"
-            placeholder="e.g. Adeyemi"
+            placeholder="Enter last name"
             value={lastName}
             onChange={(e) => setLastName(e.target.value)}
             error={errors.lastName}
@@ -114,30 +111,15 @@ export default function Signup() {
           required
         />
 
-        <div className="rounded-xl bg-ink-50 px-4 py-3 text-[13px] leading-5 text-ink-600">
-          <p className="flex items-center gap-2 font-medium text-ink-800">
-            <User className="size-4 text-brand-600" aria-hidden="true" /> What happens next
-          </p>
-          <ol className="mt-2 list-inside list-decimal space-y-1">
-            <li>Verify your email with a 6-digit code.</li>
-            <li>Create your password.</li>
-            <li>Complete identity verification to unlock money movement.</li>
-          </ol>
-        </div>
-
         <Button type="submit" size="lg" fullWidth loading={submitting}>
-          {submitting ? 'Creating account…' : 'Create account'}
+          {submitting ? 'Creating account…' : 'Confirm'}
         </Button>
-
-        <p className="text-center text-xs leading-5 text-ink-500">
-          By creating an account you agree to PaySplit's Terms of Use and Privacy Policy.
-        </p>
       </form>
 
       <p className="mt-6 text-center text-sm text-ink-500">
         Already have an account?{' '}
         <Link to="/login" className="font-semibold text-brand-600 underline-offset-2 hover:underline">
-          Sign in
+          Sign In
         </Link>
       </p>
     </AuthLayout>

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { AlertCircle, CalendarDays, Landmark } from 'lucide-react';
+import { AlertCircle, CalendarDays } from 'lucide-react';
 import { api, errorMessage } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { formatMoney, formatNumber, koboToInput, parseNairaToKobo } from '../../lib/format';
@@ -14,11 +14,15 @@ export function IncomeForm({
   onSaved,
   onCancel,
   submitLabel = 'Save salary income',
+  hideActions = false,
+  formId,
 }: {
   initial?: Income | null;
   onSaved?: (income: Income | null) => void;
   onCancel?: () => void;
   submitLabel?: string;
+  hideActions?: boolean;
+  formId?: string;
 }) {
   const queryClient = useQueryClient();
   const { refresh } = useAuth();
@@ -71,7 +75,7 @@ export function IncomeForm({
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4">
+    <form id={formId} onSubmit={onSubmit} noValidate className="space-y-4">
       {errors.form && (
         <div className="flex items-start gap-2.5 rounded-xl border border-danger-500/20 bg-danger-50 px-4 py-3 text-[13px] leading-5 text-danger-700" role="alert">
           <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
@@ -80,21 +84,20 @@ export function IncomeForm({
       )}
 
       <Input
-        label="Employer / salary source"
+        label="Employer"
         placeholder="e.g. Talent Nation"
         value={employerName}
         onChange={(e) => setEmployerName(e.target.value)}
         error={errors.employerName}
-        leftIcon={<Landmark className="size-4" />}
         maxLength={120}
         required
       />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Input
-          label="Expected monthly salary"
+          label="Monthly Salary Amount"
           inputMode="decimal"
-          placeholder="600,000"
+          placeholder="e.g. 850,000"
           value={amount}
           onChange={(e) => setAmount(formatNumber(e.target.value))}
           error={errors.amount}
@@ -103,7 +106,7 @@ export function IncomeForm({
           required
         />
         <Select
-          label="Expected payday"
+          label="Expected Payday Day of Month"
           value={paydayDay}
           onChange={(e) => setPaydayDay(e.target.value)}
           error={errors.paydayDay}
@@ -125,16 +128,18 @@ export function IncomeForm({
         </p>
       </div>
 
-      <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:justify-end">
-        {onCancel && (
-          <Button variant="secondary" onClick={onCancel} disabled={submitting} type="button">
-            Cancel
+      {!hideActions && (
+        <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:justify-end">
+          {onCancel && (
+            <Button variant="secondary" onClick={onCancel} disabled={submitting} type="button">
+              Cancel
+            </Button>
+          )}
+          <Button type="submit" loading={submitting}>
+            {submitting ? 'Saving…' : submitLabel}
           </Button>
-        )}
-        <Button type="submit" loading={submitting}>
-          {submitting ? 'Saving…' : submitLabel}
-        </Button>
-      </div>
+        </div>
+      )}
     </form>
   );
 }

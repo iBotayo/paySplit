@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, BadgeCheck, Landmark, Search } from 'lucide-react';
 import { api, ApiError, errorMessage } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
+import { cn } from '../../lib/cn';
 import { digitsOnly } from '../../lib/validation';
 import type { Bank, BeneficiaryDetail, BeneficiaryRow, Category } from '../../lib/types';
 import { Input, Select, Textarea } from '../ui/Input';
@@ -32,12 +33,16 @@ export function BeneficiaryForm({
   onSaved,
   onCancel,
   showSaveAndRule = true,
+  hideActions = false,
+  formId,
 }: {
   initial?: BeneficiaryDetail | BeneficiaryRow | null;
   mode: 'create' | 'edit';
   onSaved?: (beneficiary: BeneficiaryDetail | null, intent: 'save' | 'save-rule') => void;
   onCancel?: () => void;
   showSaveAndRule?: boolean;
+  hideActions?: boolean;
+  formId?: string;
 }) {
   const queryClient = useQueryClient();
   const { kycApproved, user, refresh } = useAuth();
@@ -183,12 +188,13 @@ export function BeneficiaryForm({
 
   return (
     <form
+      id={formId}
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
         submit('save');
       }}
       noValidate
-      className="space-y-5"
+      className="space-y-4"
     >
       {errors.form && (
         <div className="flex items-start gap-2.5 rounded-xl border border-danger-500/20 bg-danger-50 px-4 py-3 text-[13px] leading-5 text-danger-700" role="alert">
@@ -217,7 +223,7 @@ export function BeneficiaryForm({
           <div>
             <div className="mb-1.5 flex items-end justify-between gap-3">
               <label htmlFor="beneficiary-bank-search" className="text-sm font-medium text-ink-700">
-                Bank name <span className="text-danger-500">*</span>
+                Bank Name <span className="text-danger-500">*</span>
               </label>
               <span className="text-xs text-ink-400">Nigerian banks</span>
             </div>
@@ -256,22 +262,22 @@ export function BeneficiaryForm({
             {bankSearch && filteredBanks.length === 0 && <p className="mt-1.5 text-[13px] text-ink-500">No bank matches “{bankSearch}”. Clear the search to see all banks.</p>}
           </div>
 
-          <div>
-            <Input
-              label="Account number"
-              inputMode="numeric"
-              placeholder="10-digit account number"
-              value={accountNumber}
-              onChange={(e) => {
-                setAccountNumber(digitsOnly(e.target.value, 10));
-              }}
-              error={errors.accountNumber}
-              leftIcon={<Landmark className="size-4" />}
-              maxLength={10}
-              required
-              hint="We verify the account name automatically when you enter all 10 digits."
-            />
-            <div className="mt-2 min-h-[24px]" aria-live="polite">
+          <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
+            <div>
+              <Input
+                label="Account Number (10 Digits)"
+                inputMode="numeric"
+                placeholder="e.g. 1234567898"
+                value={accountNumber}
+                onChange={(e) => {
+                  setAccountNumber(digitsOnly(e.target.value, 10));
+                }}
+                error={errors.accountNumber}
+                leftIcon={<Landmark className="size-4" />}
+                maxLength={10}
+                required
+              />
+              <div className="mt-2 min-h-[24px]" aria-live="polite">
               {resolution.status === 'loading' && <Spinner label="Looking up account name…" className="size-4" />}
               {resolution.status === 'success' && (
                 <div className="flex items-center gap-2 rounded-lg bg-success-50 px-3 py-2 text-[13px] font-medium text-success-700">
@@ -311,56 +317,92 @@ export function BeneficiaryForm({
                   </span>
                 </p>
               )}
+              </div>
             </div>
+            <Select
+              label="Select Category"
+              value={categoryId}
+              onChange={(e) => setCategoryId(e.target.value)}
+              error={errors.categoryId}
+              required
+            >
+              <option value="">Select a category</option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </Select>
           </div>
         </>
       )}
 
-      <Select
-        label="Category"
-        value={categoryId}
-        onChange={(e) => setCategoryId(e.target.value)}
-        error={errors.categoryId}
-        required
-      >
-        <option value="">Select a category</option>
-        {categories.map((category) => (
-          <option key={category.id} value={category.id}>
-            {category.name}
-          </option>
-        ))}
-      </Select>
+      {mode === 'edit' && (
+        <Select
+          label="Select Category"
+          value={categoryId}
+          onChange={(e) => setCategoryId(e.target.value)}
+          error={errors.categoryId}
+          required
+        >
+          <option value="">Select a category</option>
+          {categories.map((category) => (
+            <option key={category.id} value={category.id}>
+              {category.name}
+            </option>
+          ))}
+        </Select>
+      )}
 
       <Textarea
-        label="Payment narration / reference"
-        optional
-        placeholder="e.g. Monthly support for mum"
+        label="Payment Narration / Reference Note (optional)"
+        placeholder="e.g., payment for rent"
         value={narration}
         onChange={(e) => setNarration(e.target.value)}
         error={errors.narration}
         maxLength={100}
-        hint={`${narration.length}/100 characters. Shown on the transfer record.`}
+        className="min-h-[48px]"
       />
 
       <div className="rounded-xl bg-brand-50 px-4 py-3 text-[13px] leading-5 text-brand-800">
         Saving a beneficiary does not send money. Transfers only happen when a split rule for this beneficiary runs.
       </div>
 
-      <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:justify-end">
-        {onCancel && (
-          <Button variant="secondary" onClick={onCancel} disabled={busy} type="button">
-            Cancel
-          </Button>
-        )}
-        {mode === 'create' && showSaveAndRule && (
-          <Button variant="secondary" type="button" onClick={() => submit('save-rule')} loading={pendingIntent === 'save-rule'} disabled={busy && pendingIntent !== 'save-rule'}>
-            Save &amp; create split rule
-          </Button>
-        )}
-        <Button type="submit" loading={pendingIntent === 'save'} disabled={busy && pendingIntent !== 'save'}>
-          {pendingIntent === 'save' ? 'Saving…' : mode === 'create' ? 'Save beneficiary' : 'Save changes'}
-        </Button>
-      </div>
+      {!hideActions && (
+        <div className={cn('flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:items-center', mode === 'create' && showSaveAndRule ? 'sm:justify-between' : 'sm:justify-end')}>
+          {onCancel && mode !== 'create' && (
+            <Button variant="ghost" onClick={onCancel} disabled={busy} type="button">
+              Cancel
+            </Button>
+          )}
+          {mode === 'create' && showSaveAndRule ? (
+            <>
+              <Button
+                variant="secondary"
+                type="submit"
+                loading={pendingIntent === 'save'}
+                disabled={busy && pendingIntent !== 'save'}
+                className="sm:min-w-[190px]"
+              >
+                {pendingIntent === 'save' ? 'Saving…' : 'Save'}
+              </Button>
+              <Button
+                type="button"
+                onClick={() => submit('save-rule')}
+                loading={pendingIntent === 'save-rule'}
+                disabled={busy && pendingIntent !== 'save-rule'}
+                className="sm:min-w-[190px]"
+              >
+                Create Rule
+              </Button>
+            </>
+          ) : (
+            <Button type="submit" loading={pendingIntent === 'save'} disabled={busy && pendingIntent !== 'save'} className="sm:min-w-[160px]">
+              {pendingIntent === 'save' ? 'Saving…' : mode === 'create' ? 'Create Beneficiary' : 'Save changes'}
+            </Button>
+          )}
+        </div>
+      )}
     </form>
   );
 }

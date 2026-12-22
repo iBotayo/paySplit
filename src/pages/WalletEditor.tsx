@@ -1,15 +1,15 @@
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { PiggyBank } from 'lucide-react';
+import { X } from 'lucide-react';
 import { api } from '../lib/api';
 import type { Wallet, WalletDetail as WalletDetailType } from '../lib/types';
-import { PageHeader } from '../components/PageHeader';
 import { ErrorState, PageLoader } from '../components/ui/States';
 import { WalletForm } from '../components/forms/WalletForm';
 
 export default function WalletEditor({ mode }: { mode: 'create' | 'edit' }) {
   const { id = '' } = useParams();
   const navigate = useNavigate();
+  const back = mode === 'edit' && id ? `/app/wallets/${id}` : '/app/wallets';
 
   const walletQ = useQuery({
     queryKey: ['wallets', id],
@@ -25,52 +25,43 @@ export default function WalletEditor({ mode }: { mode: 'create' | 'edit' }) {
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <PageHeader
-        title={mode === 'create' ? 'Create New Wallet' : 'Edit wallet'}
-        description={
-          mode === 'create'
-            ? 'Create a wallet for a goal or purpose. You can add a split rule now or later.'
-            : 'Update the wallet name, category, accent colour or target amount.'
-        }
-        backTo={mode === 'edit' && id ? `/app/wallets/${id}` : '/app/wallets'}
-        backLabel={mode === 'edit' ? 'Back to wallet' : 'Back to wallets'}
-      />
-      <div className="card p-5 sm:p-7">
-        <div className="mb-6 flex items-center gap-3">
-          <span className="flex size-11 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
-            <PiggyBank className="size-5" aria-hidden="true" />
-          </span>
-          <div>
-            <p className="text-sm font-semibold text-ink-900">Wallet details</p>
-            <p className="text-[13px] text-ink-500">New wallets start with a zero balance.</p>
-          </div>
+    <div className="mx-auto max-w-[560px] py-2 sm:py-6">
+      <div className="relative rounded-3xl border border-ink-200/80 bg-white p-5 shadow-card sm:p-7">
+        <button
+          type="button"
+          onClick={() => navigate(back)}
+          aria-label="Close"
+          className="absolute right-4 top-4 inline-flex size-8 items-center justify-center rounded-full text-ink-500 transition hover:bg-ink-100 hover:text-ink-900"
+        >
+          <X className="size-4" aria-hidden="true" />
+        </button>
+        <div className="px-2 text-center sm:px-6">
+          <h1 className="text-[19px] font-medium tracking-[-0.01em] text-ink-900">
+            {mode === 'create' ? 'Create New Wallet' : 'Edit Wallet'}
+          </h1>
+          <p className="mt-1 text-[12px] text-ink-500">
+            {mode === 'create'
+              ? 'Create a wallet for a goal or purpose. You can add a split rule now or later.'
+              : 'Update the wallet name, category, accent colour or target amount.'}
+          </p>
         </div>
-        <WalletForm
-          mode={mode}
-          initial={mode === 'edit' ? (walletQ.data as Wallet | undefined) : null}
-          showSaveAndRule={mode === 'create'}
-          onSaved={(wallet, intent) => {
-            if (intent === 'save-rule') {
-              navigate(`/app/split-rules/new?walletId=${wallet.id}`);
-            } else if (mode === 'create') {
-              navigate('/app/wallets');
-            } else {
-              navigate(`/app/wallets/${id}`);
-            }
-          }}
-          onCancel={() => {
-            if (mode === 'edit' && id) navigate(`/app/wallets/${id}`);
-            else navigate('/app/wallets');
-          }}
-        />
-        <p className="mt-5 border-t border-ink-100 pt-4 text-xs leading-5 text-ink-500">
-          Need to change a wallet later? Open it from your wallet list, or go to{' '}
-          <Link to="/app/wallets" className="font-medium text-brand-600 hover:underline">
-            Wallets
-          </Link>
-          .
-        </p>
+        <div className="mt-6">
+          <WalletForm
+            mode={mode}
+            initial={mode === 'edit' ? (walletQ.data as Wallet | undefined) : null}
+            showSaveAndRule={mode === 'create'}
+            onSaved={(wallet, intent) => {
+              if (intent === 'save-rule') {
+                navigate(`/app/split-rules/new?walletId=${wallet.id}`);
+              } else if (mode === 'create') {
+                navigate('/app/wallets');
+              } else {
+                navigate(`/app/wallets/${id}`);
+              }
+            }}
+            onCancel={() => navigate(back)}
+          />
+        </div>
       </div>
     </div>
   );

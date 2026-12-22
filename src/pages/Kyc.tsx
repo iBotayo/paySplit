@@ -9,11 +9,8 @@ import {
   Check,
   CheckCircle2,
   Clock3,
-  CreditCard,
-  FileImage,
   IdCard,
   Info,
-  Lock,
   RefreshCw,
   RotateCcw,
   ScanFace,
@@ -25,8 +22,7 @@ import { api, ApiError, errorMessage } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { cn } from '../lib/cn';
 import { digitsOnly } from '../lib/validation';
-import { formatDate, formatDateTime, kycStatusLabel } from '../lib/format';
-import type { Income } from '../lib/types';
+import { formatDateTime, kycStatusLabel } from '../lib/format';
 import type { KycCountry, KycStatus, SalaryAccount } from '../lib/types';
 import { PageHeader } from '../components/PageHeader';
 import { InlineAlert, PageLoader, ErrorState } from '../components/ui/States';
@@ -37,28 +33,6 @@ import { Modal } from '../components/ui/Modal';
 import { useToast } from '../components/ui/Toast';
 
 type StepKey = 'profile' | 'identity' | 'liveness';
-type KycTone = 'success' | 'pending' | 'danger' | 'neutral' | 'info' | 'warning';
-
-function statusTone(status?: string): KycTone {
-  switch (status) {
-    case 'approved':
-    case 'verified':
-      return 'success';
-    case 'rejected':
-    case 'failed':
-      return 'danger';
-    case 'action_required':
-    case 're_verification_required':
-    case 'reverification_required':
-      return 'warning';
-    case 'pending':
-    case 'pending_review':
-    case 'in_progress':
-      return 'pending';
-    default:
-      return 'neutral';
-  }
-}
 
 function isPassed(status?: string | null) {
   return ['passed', 'approved', 'verified', 'success', 'completed', 'done'].includes((status || '').toLowerCase());
@@ -152,11 +126,6 @@ export default function Kyc() {
       <PageHeader
         title="Complete KYC"
         breadcrumb={[{ label: 'Dashboard', to: '/app' }, { label: 'Onboarding' }]}
-        actions={
-          <Badge tone={statusTone(status.kycStatus)} icon>
-            {kycStatusLabel(status.kycStatus)}
-          </Badge>
-        }
       />
 
       {approved ? (
@@ -208,39 +177,57 @@ export default function Kyc() {
                 <span className="absolute -right-2.5 top-5 h-[62px] w-16 rounded-lg border border-brand-100 bg-white/70" />
                 <IdCard className="relative size-11" strokeWidth={1.4} />
               </span>
-              <ol className="w-full max-w-[280px] space-y-6" aria-label="Verification steps">
-                {STEP_ORDER.map((key, index) => {
-                  const done = stepCompleted[key];
-                  const active = key === step;
-                  const reachable = index <= highestReachable || done;
-                  const label = key === 'profile' ? 'Profile Basics' : key === 'identity' ? 'Identity Verification' : 'Biometrics Liveness';
+              <ol className="w-full max-w-[280px] text-left" aria-label="Verification steps">
+                {([
+                  { key: 'profile' as const, label: 'Profile Basics', icon: UserRound },
+                  { key: 'identity' as const, label: 'Identity Verification', icon: IdCard },
+                  { key: 'liveness' as const, label: 'Biometrics Liveness', icon: ScanFace },
+                  { key: 'result' as const, label: 'Verification Result', icon: ShieldCheck },
+                ]).map((item, index, arr) => {
+                  const isResult = item.key === 'result';
+                  const key = item.key as StepKey;
+                  const done = !isResult && stepCompleted[key];
+                  const active = isResult ? approved || isPassed(status.steps.liveness.status) : item.key === step;
+                  const reachable = !isResult && (index <= highestReachable || done);
+                  const Icon = item.icon;
                   return (
-                    <li key={key}>
+                    <li key={item.key} className="relative flex items-center gap-3 pb-6 last:pb-0">
+                      {index < arr.length - 1 && (
+                        <span
+                          aria-hidden="true"
+                          className={cn('absolute left-[17px] top-9 h-[calc(100%-28px)] w-0.5 rounded-full', done ? 'bg-brand-400' : 'bg-ink-200')}
+                        />
+                      )}
                       <button
                         type="button"
                         disabled={!reachable || active}
                         onClick={() => reachable && setStep(key)}
                         aria-current={active ? 'step' : undefined}
                         className={cn(
-                          'group mx-auto flex w-full flex-col items-center gap-2',
+                          'group flex w-full items-center gap-3 text-left',
                           reachable && !active ? 'cursor-pointer' : 'cursor-default',
-                          !reachable && 'cursor-not-allowed',
                         )}
                       >
                         <span
                           className={cn(
-                            'flex size-6 items-center justify-center rounded-full border transition',
-                            done
-                              ? 'border-brand-500 bg-brand-500 text-white'
-                              : active
-                                ? 'border-brand-500 bg-brand-50 text-brand-500'
-                                : 'border-ink-300 bg-white text-ink-400',
+                            'relative z-10 flex size-9 shrink-0 items-center justify-center rounded-full border transition',
+                            active
+                              ? 'border-brand-500 bg-brand-500 text-white shadow-[0_6px_16px_-6px_rgba(51,167,245,0.8)]'
+                              : done
+                                ? 'border-brand-200 bg-brand-50 text-brand-600'
+                                : 'border-ink-200 bg-white text-ink-400',
                           )}
                         >
-                          <Check className="size-3.5" aria-hidden="true" />
+                          {done ? <Check className="size-4" aria-hidden="true" /> : <Icon className="size-4" aria-hidden="true" />}
                         </span>
-                        <span className={cn('text-[15px] font-medium transition', active ? 'text-brand-500' : done ? 'text-ink-600' : 'text-ink-400', reachable && !active && 'group-hover:text-brand-500')}>
-                          {label}
+                        <span
+                          className={cn(
+                            'text-[15px] font-medium transition',
+                            active ? 'text-brand-600' : done ? 'text-ink-700' : 'text-ink-400',
+                            reachable && !active && 'group-hover:text-brand-600',
+                          )}
+                        >
+                          {item.label}
                         </span>
                       </button>
                     </li>
@@ -364,30 +351,40 @@ export default function Kyc() {
         }}
         hideClose
         size="sm"
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setApprovedOpen(false)}>
-              Stay on this page
-            </Button>
-            <Button
-              onClick={() => {
-                setApprovedOpen(false);
-                navigate('/app');
-              }}
-            >
-              Continue to dashboard
-            </Button>
-          </>
-        }
       >
-        <div className="py-2 text-center">
-          <span className="mx-auto mb-4 flex size-16 items-center justify-center rounded-2xl bg-success-50 text-success-600">
-            <BadgeCheck className="size-8" aria-hidden="true" />
-          </span>
+        <div className="py-3 text-center">
+          <div className="relative mx-auto mb-4 flex size-28 items-center justify-center" aria-hidden="true">
+            <svg viewBox="0 0 140 140" className="absolute inset-0 size-full text-ink-200">
+              {Array.from({ length: 16 }).map((_, i) => (
+                <g key={i} transform={`rotate(${i * 22.5} 70 70)`}>
+                  <polygon points="70,4 75,40 65,40" fill="currentColor" />
+                </g>
+              ))}
+            </svg>
+            <span className="relative flex size-20 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-[#0B1520] text-white shadow-pop ring-8 ring-white">
+              <Check className="size-10" strokeWidth={3} />
+            </span>
+          </div>
           <h2 className="text-xl font-semibold tracking-[-0.01em] text-ink-900">Identity Approved</h2>
           <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-ink-500">
-            Your identity is verified. Your salary account and money movement are now unlocked. We will notify you when your dedicated salary account is ready.
+            Your identity and liveness checks have been authenticated by the provider.
           </p>
+          <Button
+            size="lg"
+            fullWidth
+            className="mt-5"
+            onClick={() => {
+              try {
+                sessionStorage.removeItem('paysplit.setupAutoOpened');
+              } catch {
+                /* storage unavailable */
+              }
+              setApprovedOpen(false);
+              navigate('/app');
+            }}
+          >
+            Continue to Setup Checklist
+          </Button>
         </div>
       </Modal>
     </div>
@@ -457,9 +454,8 @@ function ProfileStep({
   return (
     <form onSubmit={onSubmit} noValidate>
       <StepHeading
-        icon={<UserRound className="size-5" />}
-        title="Profile basics"
-        description="Tell us where you are and how to reach you. We use your country to choose the right identity check."
+        title="Profile Basics"
+        description="Select your operating region and default currency for salary processing."
       />
 
       <div className="mt-6 space-y-4">
@@ -488,7 +484,7 @@ function ProfileStep({
         </Select>
 
         <Input
-          label="Mobile phone number"
+          label="Mobile Phone Number"
           type="tel"
           inputMode="tel"
           autoComplete="tel"
@@ -522,11 +518,9 @@ function ProfileStep({
           </div>
         ) : null}
 
-        <div className="flex justify-end pt-1">
-          <Button type="submit" loading={submitting} rightIcon={<ArrowRight className="size-4" />}>
-            {submitting ? 'Saving…' : status.steps.profile.completed ? 'Save & continue' : 'Save & continue to identity'}
-          </Button>
-        </div>
+        <Button type="submit" size="lg" fullWidth loading={submitting}>
+          {submitting ? 'Saving…' : 'Continue'}
+        </Button>
       </div>
     </form>
   );
@@ -554,7 +548,7 @@ function IdentityStep({
   if (!status.steps.profile.completed) {
     return (
       <div>
-        <StepHeading icon={<IdCard className="size-5" />} title="Identity verification" description="First, complete your profile basics so we know which check to run." />
+        <StepHeading title="Identity verification" description="First, complete your profile basics so we know which check to run." />
         <div className="mt-6 rounded-xl border border-dashed border-ink-200 bg-ink-50/60 px-4 py-6 text-center">
           <p className="text-sm font-semibold text-ink-800">Profile basics not completed yet</p>
           <p className="mx-auto mt-1 max-w-sm text-[13px] leading-5 text-ink-500">
@@ -571,7 +565,7 @@ function IdentityStep({
   if (isPassed(status.steps.identity.status)) {
     return (
       <div>
-        <StepHeading icon={<IdCard className="size-5" />} title="Identity verification" description="Your identity has been confirmed." />
+        <StepHeading title="Identity verification" description="Your identity has been confirmed." />
         <div className="mt-6 flex items-start gap-3 rounded-xl border border-success-500/20 bg-success-50 px-4 py-4">
           <CheckCircle2 className="mt-1 size-5 shrink-0 text-success-600" aria-hidden="true" />
           <div>
@@ -590,10 +584,87 @@ function IdentityStep({
     );
   }
 
-  if (region === 'nigeria') {
-    return <NigeriaIdentityForm status={status} onDone={onDone} onApproved={onApproved} />;
-  }
-  return <InternationalIdentityForm status={status} countryName={profileCountry?.name || 'your country'} onDone={onDone} onApproved={onApproved} />;
+  return (
+    <IdentityRegionPicker
+      status={status}
+      region={region}
+      countryName={profileCountry?.name || 'your country'}
+      onDone={onDone}
+      onApproved={onApproved}
+    />
+  );
+}
+
+function IdentityRegionPicker({
+  status,
+  region,
+  countryName,
+  onDone,
+  onApproved,
+}: {
+  status: KycStatus;
+  region: string;
+  countryName: string;
+  onDone: () => Promise<void>;
+  onApproved: () => Promise<void>;
+}) {
+  const [regionOverride, setRegionOverride] = useState<'nigeria' | 'international' | null>(null);
+  const regionChoice = regionOverride ?? (region === 'international' ? 'international' : 'nigeria');
+
+  return (
+    <div>
+      <StepHeading
+        title="Select Verification Region"
+        description="Provide government identification credentials corresponding to your country."
+      />
+
+      <div className="mt-5 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Verification region">
+        {(
+          [
+            { key: 'nigeria', title: 'Nigeria Identity', body: 'BVN + NIN' },
+            { key: 'international', title: 'International ID', body: `Passport / Driver's License · ${countryName}` },
+          ] as const
+        ).map((item) => {
+          const active = regionChoice === item.key;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              onClick={() => setRegionOverride(item.key)}
+              className={cn(
+                'flex items-start justify-between gap-3 rounded-xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25',
+                active ? 'border-brand-500 bg-brand-50/40 ring-1 ring-brand-500' : 'border-ink-200 bg-white hover:border-ink-300',
+              )}
+            >
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold text-ink-900">{item.title}</span>
+                <span className="mt-1 block text-xs text-ink-500">{item.body}</span>
+              </span>
+              <span
+                className={cn(
+                  'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border',
+                  active ? 'border-brand-500 bg-brand-500 text-white' : 'border-ink-300 bg-white',
+                )}
+                aria-hidden="true"
+              >
+                {active && <span className="size-1.5 rounded-full bg-white" />}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mt-6">
+        {regionChoice === 'nigeria' ? (
+          <NigeriaIdentityForm status={status} onDone={onDone} onApproved={onApproved} />
+        ) : (
+          <InternationalIdentityForm status={status} countryName={countryName} onDone={onDone} onApproved={onApproved} />
+        )}
+      </div>
+    </div>
+  );
 }
 
 function NigeriaIdentityForm({
@@ -651,13 +722,7 @@ function NigeriaIdentityForm({
 
   return (
     <form onSubmit={onSubmit} noValidate>
-      <StepHeading
-        icon={<IdCard className="size-5" />}
-        title="Verify your identity"
-        description="Choose one option — BVN or NIN. You do not need to submit both. We check the number with our approved provider and match it to your PaySplit name."
-      />
-
-      <div className="mt-6 space-y-4">
+      <div className="space-y-4">
         {status.steps.identity.failureReason && !error && (
           <div className="flex items-start gap-2.5 rounded-xl border border-warn-500/25 bg-warn-50 px-4 py-3 text-[13px] leading-5 text-warn-700" role="status">
             <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
@@ -676,72 +741,66 @@ function NigeriaIdentityForm({
           </div>
         )}
 
-        <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Identity document type">
-          {(
-            [
-              { key: 'bvn', title: 'BVN', body: 'Bank Verification Number — an 11-digit number linked to your bank accounts.' },
-              { key: 'nin', title: 'NIN', body: 'National Identification Number — your 11-digit national ID number.' },
-            ] as const
-          ).map((item) => {
-            const active = method === item.key;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                onClick={() => {
-                  setMethod(item.key);
-                  setIdNumber('');
-                  setError(null);
-                }}
-                className={cn(
-                  'flex items-start gap-3 rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25',
-                  active ? 'border-brand-500 bg-brand-50 ring-1 ring-brand-500' : 'border-ink-200 bg-white hover:border-ink-300',
-                )}
-              >
-                <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-xl', active ? 'bg-brand-500 text-white' : 'bg-ink-100 text-ink-500')}>
-                  <CreditCard className="size-4" aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-ink-900">{item.title}</span>
-                  <span className="mt-0.5 block text-xs leading-5 text-ink-500">{item.body}</span>
-                </span>
-              </button>
-            );
-          })}
+        <div>
+          <p className="label">
+            Select Identity Verification Method <span className="text-danger-500">*</span>
+          </p>
+          <div className="flex w-full flex-wrap items-center gap-1 rounded-xl bg-ink-100 p-1" role="radiogroup" aria-label="Identity document type">
+            {(
+              [
+                { key: 'bvn', title: 'Bank Verification Number (BVN)' },
+                { key: 'nin', title: 'National ID (NIN)' },
+              ] as const
+            ).map((item) => {
+              const active = method === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => {
+                    setMethod(item.key);
+                    setIdNumber('');
+                    setError(null);
+                  }}
+                  className={cn(
+                    'inline-flex h-9 flex-1 items-center justify-center whitespace-nowrap rounded-lg px-3 text-[13px] font-medium transition',
+                    active ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-900',
+                  )}
+                >
+                  {item.title}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <Input
-          label={`${method === 'bvn' ? 'BVN' : 'NIN'} number`}
+          label={method === 'bvn' ? 'BVN' : 'NIN'}
           inputMode="numeric"
-          placeholder="Enter 11 digits"
+          placeholder="e.g., 22234918239"
           value={idNumber}
           onChange={(e) => setIdNumber(digitsOnly(e.target.value, 11))}
-          leftIcon={<Lock className="size-4" aria-hidden="true" />}
           maxLength={11}
-          hint={`${idNumber.length}/11 digits. Your ${method.toUpperCase()} is masked after verification.`}
+          hint={
+            method === 'bvn'
+              ? 'Dial *565*0# on your registered mobile phone to check BVN. Your identifier is strictly encrypted and transmitted via secure TLS to the approved verification provider. It is never logged in plaintext.'
+              : 'Dial *346# on your registered mobile phone to check NIN. Your identifier is strictly encrypted and transmitted via secure TLS to the approved verification provider. It is never logged in plaintext.'
+          }
           required
           disabled={blocked}
         />
 
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-ink-50 px-4 py-3 text-[13px] text-ink-600">
-          <span className="flex items-center gap-2">
-            <Info className="size-4 shrink-0 text-brand-600" aria-hidden="true" />
-            This checks your identity with Dojah and matches it to your PaySplit account name.
-          </span>
-          {typeof attempts === 'number' && (
-            <span className={cn('shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold', attempts <= 1 ? 'bg-danger-50 text-danger-700' : 'bg-white text-ink-700')}>
-              {attempts} attempt{attempts === 1 ? '' : 's'} remaining
-            </span>
-          )}
-        </div>
+        {typeof attempts === 'number' && (
+          <p className={cn('text-xs font-medium', attempts <= 1 ? 'text-danger-600' : 'text-ink-500')}>
+            {attempts} attempt{attempts === 1 ? '' : 's'} remaining
+          </p>
+        )}
 
-        <div className="flex justify-end pt-1">
-          <Button type="submit" loading={submitting} disabled={blocked || idNumber.length !== 11} rightIcon={<ArrowRight className="size-4" />}>
-            {submitting ? 'Verifying…' : `Verify ${method.toUpperCase()}`}
-          </Button>
-        </div>
+        <Button type="submit" size="lg" fullWidth loading={submitting} disabled={blocked || idNumber.length !== 11}>
+          {submitting ? 'Verifying…' : `Verify ${method.toUpperCase()}`}
+        </Button>
       </div>
     </form>
   );
@@ -809,13 +868,7 @@ function InternationalIdentityForm({
 
   return (
     <form onSubmit={onSubmit} noValidate>
-      <StepHeading
-        icon={<IdCard className="size-5" />}
-        title="Verify your identity"
-        description={`Upload your government-issued ID for ${countryName}. We only display and accept the fields needed for your jurisdiction.`}
-      />
-
-      <div className="mt-6 space-y-4">
+      <div className="space-y-4">
         {status.steps.identity.failureReason && !error && (
           <div className="rounded-xl border border-warn-500/25 bg-warn-50 px-4 py-3 text-[13px] leading-5 text-warn-700">Last attempt: {status.steps.identity.failureReason}</div>
         )}
@@ -827,12 +880,14 @@ function InternationalIdentityForm({
         )}
 
         <div>
-          <p className="label">Document type</p>
-          <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Document type">
+          <p className="label">
+            Select Identity Verification Method <span className="text-danger-500">*</span>
+          </p>
+          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Document type">
             {(
               [
                 { key: 'passport', label: 'Passport' },
-                { key: 'drivers_license', label: 'Driver’s licence' },
+                { key: 'drivers_license', label: 'Driver’s License' },
               ] as const
             ).map((item) => {
               const active = documentType === item.key;
@@ -844,15 +899,16 @@ function InternationalIdentityForm({
                   aria-checked={active}
                   onClick={() => setDocumentType(item.key)}
                   className={cn(
-                    'flex h-12 items-center justify-center gap-2 rounded-xl border text-sm font-medium transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25',
+                    'inline-flex h-11 items-center justify-center rounded-lg border text-sm font-medium transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25',
                     active ? 'border-brand-500 bg-brand-50 text-brand-700 ring-1 ring-brand-500' : 'border-ink-200 bg-white text-ink-600 hover:border-ink-300',
                   )}
                 >
-                  <FileImage className="size-4" aria-hidden="true" /> {item.label}
+                  {item.label}
                 </button>
               );
             })}
           </div>
+          <p className="mt-2 text-xs text-ink-500">Upload your government-issued ID for {countryName}. We only accept the fields needed for your jurisdiction.</p>
         </div>
 
         <FilePicker
@@ -864,7 +920,6 @@ function InternationalIdentityForm({
             setFront(file);
             setError(null);
           }}
-          hint="PNG or JPG, up to 2MB. Make sure all corners and text are clear."
         />
         <FilePicker
           id="kyc-back"
@@ -878,11 +933,9 @@ function InternationalIdentityForm({
           hint={documentType === 'passport' ? 'Optional for passports (photo page is on the front).' : 'Upload the back if your licence has information on both sides.'}
         />
 
-        <div className="flex justify-end pt-1">
-          <Button type="submit" loading={submitting} disabled={blocked || !front} rightIcon={<ArrowRight className="size-4" />}>
-            {submitting ? 'Uploading…' : 'Upload & verify document'}
-          </Button>
-        </div>
+        <Button type="submit" size="lg" fullWidth loading={submitting} disabled={blocked || !front}>
+          {submitting ? 'Uploading…' : 'Submit for verification'}
+        </Button>
       </div>
     </form>
   );
@@ -1038,7 +1091,7 @@ function LivenessStep({
   if (isPassed(status.steps.liveness.status) && status.kycStatus !== 'approved') {
     return (
       <div>
-        <StepHeading icon={<ScanFace className="size-5" />} title="Liveness check" description="Your selfie was submitted and matched." />
+        <StepHeading title="Liveness check" description="Your selfie was submitted and matched." />
         <div className="mt-6 flex items-start gap-3 rounded-xl border border-warn-500/25 bg-warn-50 px-4 py-4 text-[13px] leading-5 text-warn-700">
           <Clock3 className="mt-1 size-5 shrink-0" aria-hidden="true" />
           <div>
@@ -1053,9 +1106,8 @@ function LivenessStep({
   return (
     <form onSubmit={onSubmit} noValidate>
       <StepHeading
-        icon={<ScanFace className="size-5" />}
-        title="Liveness check"
-        description="Take a quick selfie so we can confirm you are a real person and match you to your verified identity. Your photo is used only for this check."
+        title="Biometric Liveness Verification"
+        description="Ensure you are in good lighting. Look directly into the camera frame."
       />
 
       <div className="mt-6 space-y-4">
@@ -1090,9 +1142,13 @@ function LivenessStep({
           <div className="rounded-2xl border border-dashed border-ink-300 bg-white p-5">
             {cameraOn ? (
               <div className="mx-auto flex max-w-sm flex-col items-center gap-3">
-                <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-ink-900">
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-ink-900">
                   <video ref={videoRef} playsInline muted className="size-full scale-x-[-1] object-cover" aria-label="Camera preview" />
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                    <span className="h-[78%] w-[62%] rounded-[50%] border-4 border-success-500/80 shadow-[0_0_0_999px_rgba(0,0,0,0.3)]" />
+                  </div>
                 </div>
+                <p className="text-center text-xs text-ink-500">Position your face inside the oval</p>
                 <div className="flex w-full flex-col gap-2 sm:flex-row">
                   <Button type="button" onClick={capturePhoto} className="flex-1" leftIcon={<Camera className="size-4" />}>
                     Take shot
@@ -1219,26 +1275,33 @@ function FilePicker({
         {required && <span className="text-danger-500" aria-hidden="true">*</span>}
         {optional && <span className="text-xs font-normal text-ink-400">Optional</span>}
       </label>
-      <div className="flex flex-col gap-2 rounded-xl border border-dashed border-ink-300 bg-ink-50/40 p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-brand-600 shadow-sm">
-            <FileImage className="size-5" aria-hidden="true" />
-          </span>
+      <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-ink-300 bg-ink-50/40 px-4 py-6 text-center">
+        <span className="flex size-11 items-center justify-center rounded-full bg-white text-ink-500 shadow-sm">
+          <Upload className="size-5" aria-hidden="true" />
+        </span>
+        {file ? (
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-ink-900">{file ? file.name : 'No file selected'}</p>
-            <p className="text-xs text-ink-500">{file ? `${(file.size / 1024).toFixed(0)} KB` : 'PNG or JPG, max 2MB'}</p>
+            <p className="truncate text-sm font-medium text-ink-900">{file.name}</p>
+            <p className="text-xs text-ink-500">{(file.size / 1024).toFixed(0)} KB</p>
           </div>
-        </div>
-        <div className="flex items-center gap-2">
-          {file && (
+        ) : (
+          <div>
+            <button type="button" onClick={() => document.getElementById(id)?.click()} className="text-sm font-medium text-ink-800 underline-offset-2 hover:underline">
+              Click to upload
+            </button>
+            <p className="mt-1 text-xs text-ink-500">PNG, JPG (up to 2MB)</p>
+          </div>
+        )}
+        {file && (
+          <div className="flex items-center gap-2">
             <Button variant="ghost" size="sm" type="button" onClick={() => onChange(null)}>
               Remove
             </Button>
-          )}
-          <Button variant="secondary" size="sm" type="button" onClick={() => document.getElementById(id)?.click()} leftIcon={<Upload className="size-3.5" />}>
-            {file ? 'Replace' : 'Upload'}
-          </Button>
-        </div>
+            <Button variant="secondary" size="sm" type="button" onClick={() => document.getElementById(id)?.click()}>
+              Replace
+            </Button>
+          </div>
+        )}
       </div>
       <input
         id={id}
@@ -1255,10 +1318,9 @@ function FilePicker({
   );
 }
 
-function StepHeading({ icon, title, description }: { icon: React.ReactNode; title: string; description: string }) {
+function StepHeading({ title, description }: { title: string; description: string }) {
   return (
     <div className="flex items-start gap-3.5">
-      <span className="sr-only">{icon}</span>
       <div>
         <h2 className="text-[24px] font-medium leading-tight tracking-[-0.01em] text-ink-900">{title}</h2>
         <p className="mt-1.5 text-sm leading-6 text-ink-500">{description}</p>
@@ -1355,4 +1417,3 @@ function SalaryAccountIdentityCard({ onDone }: { onDone: () => Promise<void> }) 
   );
 }
 
-export { formatDate, Income };
