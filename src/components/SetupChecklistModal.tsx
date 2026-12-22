@@ -1,3 +1,4 @@
+// Setup checklist modal guiding first-time configuration.
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -40,6 +41,8 @@ const FORM_IDS: Partial<Record<StepKey, string>> = {
   rule: 'setup-rule-form',
 };
 
+/** Modal wizard for completing initial setup steps. */
+/** Modal wizard for completing initial setup steps. */
 export function SetupChecklistModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { onboarding, refresh, kycApproved, user } = useAuth();
   const checklist = onboarding?.setupChecklist;

@@ -1,3 +1,4 @@
+// Notifications page.
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -36,6 +37,7 @@ function isRead(n: NotificationItem): boolean {
   return n.read ?? n.isRead ?? false;
 }
 
+/** Notifications list page. */
 export default function Notifications() {
   const queryClient = useQueryClient();
   const toast = useToast();

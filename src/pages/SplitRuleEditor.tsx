@@ -1,3 +1,4 @@
+// SplitRuleEditor page.
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { X } from 'lucide-react';
@@ -12,6 +13,7 @@ function unwrapRule(data: SplitRule | { rule: SplitRule } | null | undefined): S
   return data as SplitRule;
 }
 
+/** Create/edit split rule page. */
 export default function SplitRuleEditor({ mode }: { mode: 'create' | 'edit' }) {
   const { id = '' } = useParams();
   const navigate = useNavigate();

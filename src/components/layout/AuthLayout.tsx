@@ -1,3 +1,4 @@
+// Layout wrapper for auth pages (login, signup, etc.).
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { X } from 'lucide-react';
@@ -9,6 +10,7 @@ import Landing from '../../pages/Landing';
  * white modal cards over the landing page. The landing page stays mounted
  * behind the overlay, and the auth card sits on top with a close button.
  */
+/** Centered card layout for authentication screens. */
 export function AuthLayout({
   children,
   title,

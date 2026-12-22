@@ -1,3 +1,4 @@
+// Modal UI component.
 import { useCallback, useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
@@ -14,6 +15,7 @@ const sizes = {
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+/** Props for the Modal component. */
 export interface ModalProps {
   open: boolean;
   onClose: () => void;
@@ -30,6 +32,7 @@ export interface ModalProps {
   placement?: 'center' | 'top-end' | 'top-end-desktop';
 }
 
+/** Modal dialog with focus trap and placement options. */
 export function Modal({ open, onClose, title, description, children, footer, size = 'md', hideClose, className, icon, placement = 'center' }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);

@@ -1,3 +1,4 @@
+// BeneficiaryEditor page.
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { X } from 'lucide-react';
@@ -6,6 +7,7 @@ import type { BeneficiaryDetail as BeneficiaryDetailType } from '../lib/types';
 import { ErrorState, PageLoader } from '../components/ui/States';
 import { BeneficiaryForm } from '../components/forms/BeneficiaryForm';
 
+/** Create/edit beneficiary page. */
 export default function BeneficiaryEditor({ mode }: { mode: 'create' | 'edit' }) {
   const { id = '' } = useParams();
   const navigate = useNavigate();

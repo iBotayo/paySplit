@@ -1,3 +1,4 @@
+// Logo UI component.
 import { Link } from 'react-router-dom';
 import { cn } from '../../lib/cn';
 
@@ -8,6 +9,7 @@ const LOGO_PATHS = [
   'M62.9125 20.9375C63.275 20.575 63.275 19.975 62.9125 19.6125C62.55 19.25 61.95 19.25 61.5875 19.6125L59.1875 22.0125L60.5125 23.3375L62.9125 20.9375Z',
 ];
 
+/** PaySplit logo mark SVG. */
 export function LogoMark({ className, color = '#33A7F5' }: { className?: string; color?: string }) {
   return (
     <span
@@ -23,6 +25,7 @@ export function LogoMark({ className, color = '#33A7F5' }: { className?: string;
   );
 }
 
+/** PaySplit logo with link. */
 export function Logo({
   to = '/',
   className,

@@ -1,9 +1,11 @@
+// NotFound page.
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Compass } from 'lucide-react';
 import { Logo } from '../components/ui/Logo';
 import { ButtonLink } from '../components/ui/Button';
 import { useAuth } from '../lib/auth';
 
+/** 404 not found page. */
 export default function NotFound() {
   const { isAuthenticated } = useAuth();
   return (

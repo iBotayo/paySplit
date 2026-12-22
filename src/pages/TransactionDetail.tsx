@@ -1,3 +1,4 @@
+// TransactionDetail page.
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -12,6 +13,7 @@ import { Button } from '../components/ui/Button';
 import { ErrorState, PageLoader } from '../components/ui/States';
 import { useToast } from '../components/ui/Toast';
 
+/** Transaction detail page. */
 export default function TransactionDetail() {
   const { id = '' } = useParams();
   const { user } = useAuth();

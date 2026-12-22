@@ -1,6 +1,6 @@
 # PaySplit — Web App
 
-PaySplit is a fintech app that automatically routes a user's incoming salary into savings wallets and transfers to other people, using rules the user defines. It runs those rules each pay cycle, after salary is confirmed and available.
+PaySplit is a fintech app that automatically routes a user's incoming salary into purpose-based Wallets and transfers to other people, using rules the user defines. It runs those rules each pay cycle, after salary is confirmed and available.
 
 This repository contains the **frontend web app**, built against the hosted PaySplit API.
 
@@ -9,6 +9,28 @@ This repository contains the **frontend web app**, built against the hosted PayS
 - Figma design: `https://www.figma.com/design/lvhOGOmnrBQYJDRNdbIP9D/PaySplit?node-id=1-8`
 
 ---
+
+## 1. Executive Summary
+
+PaySplit helps salaried users automatically distribute confirmed salary payments into purpose-based Wallets and external Beneficiaries using rules they configure. Each eligible user receives a dedicated salary collection account. When salary is confirmed and available, PaySplit executes the user's active split rules in priority order, then leaves any unallocated remainder in the salary account. Users can track Wallet balances and optional savings targets, manage Beneficiaries and split rules, and review transaction history and receipts. PaySplit launches in Nigeria, with required identity verification and financial controls enforced before restricted transactions are permitted.
+
+## 2. Problem Statement
+
+People often receive their salary into a single account and then manually distribute it across savings, bills, rent, family support and other commitments. This repeated effort can make saving inconsistent, cause users to miss obligations, and leave them with limited visibility into how much of their salary has been allocated or remains available. Users also need a reliable way to understand whether their instructions were executed, what happened when funds were insufficient, and whether a transfer is pending, failed or complete. PaySplit addresses these problems by letting users configure salary allocation rules in advance and providing clear records of the resulting financial movements.
+
+## 5. Target Users and Core Use Cases
+
+### 5.1 Salaried Employees
+A user receives a monthly salary into their dedicated PaySplit collection account and wants portions allocated to savings, bills, rent and family support.
+
+### 5.2 Users with Multiple Financial Goals
+A user wants to create separate Wallets for savings, emergencies, rent, education or other personal goals and automatically allocate salary to them. They may optionally set a target amount for a Wallet and track progress toward it.
+
+### 5.3 Family Supporters
+A user regularly sends money to parents, siblings or other people and wants to save their details as Beneficiaries and automate supported transfers.
+
+### 5.4 Users Managing Monthly Commitments
+A user wants to configure salary allocations in advance, track the next expected salary date and review the outcome of each monthly split.
 
 ## Quick start
 
@@ -48,7 +70,7 @@ No other environment variables are needed. There are no secrets in the frontend.
 
 ### Core app screens
 - **Dashboard** (`/app`): greeting, verification banner, setup checklist progress, dedicated salary account card, next expected salary & split date, allocation summary (rules, to wallets, to beneficiaries, remaining), wallet cards, cash-flow chart (from `/dashboard/cash-flow`), recent split runs and recent transactions.
-- **Setup checklist modal**: 4 steps (salary income, wallet, beneficiary, split rule) with the same reusable forms used on the dedicated pages. Steps that need verification show the KYC gate.
+- **Setup checklist modal**: steps (salary income, wallet, beneficiary, split rule) with the same reusable forms used on the dedicated pages. Steps that need verification show the KYC gate.
 - **Run Now modal**: reviews active rules before calling `POST /split-runs`, then shows the normalised result (allocations, skipped rules, remainder).
 - **Wallets** (`/app/wallets`): list, target progress, wallet activity tab, create / edit (`/app/wallets/new`, `/app/wallets/:id/edit`), wallet detail with stats, linked split rule, transactions, move funds back to salary account (`POST /wallets/:id/move`), and delete.
 - **Beneficiaries** (`/app/beneficiaries`): list with status filters, bank account resolution (`POST /beneficiaries/resolve`) before saving, add / edit / pause / resume, detail page with transactions and linked rule.
@@ -165,6 +187,7 @@ Checks run on this branch:
   - KYC profile step save succeeded; the identity and liveness steps beyond that require a valid provider identity, so the approved-state UI (funded wallets, transfers, split runs with data) was not exercised end-to-end with live data.
 
 ## Known limitations
+
 - **Figma fidelity**: the Figma file could not be inspected pixel-by-pixel from this environment; the visual system was derived from the PaySplit admin design system referenced in the brief and the accessible parts of the Figma overview. Layout and components follow the structure described there, but spacing, illustration and exact screen layouts may differ from the final Figma frames.
 - **Verification beyond identity submission**: liveness capture and approved-KYC states depend on the Dojah test provider; a valid test identity was not available, so flows unlocked by approval (beneficiary creation, split rule activation, Run Now, wallet moves) were verified only at the API/contract level and through the gating UI.
 - **Salary simulation**: the salary-credit simulation endpoint exists in the API but is not exposed as a user-facing action in the app (it is a sandbox/testing utility).

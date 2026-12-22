@@ -1,3 +1,4 @@
+// Login page.
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, Eye, EyeOff, Lock, Mail } from 'lucide-react';
@@ -9,6 +10,7 @@ import { useAuth } from '../lib/auth';
 import { isValidEmail } from '../lib/validation';
 import type { AuthResponse } from '../lib/types';
 
+/** Login page. */
 export default function Login() {
   const { isAuthenticated, setSession } = useAuth();
   const navigate = useNavigate();

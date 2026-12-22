@@ -1,6 +1,8 @@
+// OtpInput UI component.
 import { useRef, type ClipboardEvent, type KeyboardEvent } from 'react';
 import { cn } from '../../lib/cn';
 
+/** One-time code input with paste and keyboard support. */
 export function OtpInput({
   value,
   onChange,

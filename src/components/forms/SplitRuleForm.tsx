@@ -1,3 +1,4 @@
+// Split rule create/edit form.
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
@@ -22,6 +23,7 @@ interface DestinationOption {
   existingRuleName?: string;
 }
 
+/** Form for creating or editing a split rule. */
 export function SplitRuleForm({
   initial,
   preset,

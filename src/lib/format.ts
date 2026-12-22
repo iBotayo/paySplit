@@ -1,5 +1,8 @@
+// Date/time and money formatting helpers. All money is in minor units (kobo) unless noted.
+
 const LAGOS_TZ = 'Africa/Lagos';
 
+/** Format a kobo amount as currency (NGN by default). */
 export function formatMoney(
   minorUnits: number | null | undefined,
   currency = 'NGN',
@@ -45,6 +48,7 @@ export function koboToInput(minorUnits: number | null | undefined): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(2);
 }
 
+/** Format a number string with thousand separators while typing. */
 export function formatNumber(input: string | number): string {
   const raw = String(input).replace(/[^\d.]/g, '');
   const [whole, ...rest] = raw.split('.');
@@ -53,6 +57,7 @@ export function formatNumber(input: string | number): string {
   return rest.length ? `${wholeFormatted}.${fractional}` : wholeFormatted;
 }
 
+/** Format an ISO date in the Lagos timezone. */
 export function formatDate(iso: string | null | undefined, style: 'short' | 'medium' | 'long' | 'day' = 'medium'): string {
   if (!iso) return '—';
   const date = new Date(iso);
@@ -72,6 +77,7 @@ export function formatDate(iso: string | null | undefined, style: 'short' | 'med
   }
 }
 
+/** Format an ISO date and time in the Lagos timezone. */
 export function formatDateTime(iso: string | null | undefined): string {
   if (!iso) return '—';
   const date = new Date(iso);
@@ -92,6 +98,7 @@ export function formatDateTime(iso: string | null | undefined): string {
   }
 }
 
+/** Format an ISO date as a relative "Xm ago" string. */
 export function formatTimeAgo(iso: string | null | undefined): string {
   if (!iso) return '—';
   const date = new Date(iso);
@@ -107,18 +114,21 @@ export function formatTimeAgo(iso: string | null | undefined): string {
   return formatDate(iso, 'short');
 }
 
+/** Derive two-letter initials from first and last name. */
 export function getInitials(first?: string | null, last?: string | null): string {
   const a = (first || '').trim().charAt(0);
   const b = (last || '').trim().charAt(0);
   return `${a}${b}`.toUpperCase() || 'U';
 }
 
+/** Derive two-letter initials from a full name. */
 export function initialsFromName(name?: string | null): string {
   if (!name) return 'U';
   const parts = name.trim().split(/\s+/);
   return `${parts[0]?.charAt(0) ?? ''}${parts[1]?.charAt(0) ?? ''}`.toUpperCase() || 'U';
 }
 
+/** Convert snake/camel-ish values to Title Case. */
 export function titleCase(value?: string | null): string {
   if (!value) return '';
   return value
@@ -141,13 +151,16 @@ const KYC_LABELS: Record<string, string> = {
   reverification_required: 'Re-verification required',
 };
 
+/** Human-readable label for a KYC status value. */
 export function kycStatusLabel(status?: string | null): string {
   if (!status) return 'Not started';
   return KYC_LABELS[status] || titleCase(status);
 }
 
+/** Tone. */
 export type Tone = 'success' | 'pending' | 'danger' | 'neutral' | 'info' | 'warning';
 
+/** Map a transaction status to a UI tone. */
 export function transactionStatusTone(status?: string | null): Tone {
   switch (status) {
     case 'success':
@@ -172,6 +185,7 @@ export function transactionStatusTone(status?: string | null): Tone {
   }
 }
 
+/** T R A N S A C T I O N_ T Y P E_ L A B E L S. */
 export const TRANSACTION_TYPE_LABELS: Record<string, string> = {
   salary_credit: 'Salary received',
   wallet_allocation: 'Wallet allocation',
@@ -183,11 +197,13 @@ export const TRANSACTION_TYPE_LABELS: Record<string, string> = {
   reversal: 'Reversal',
 };
 
+/** Human-readable label for a transaction type. */
 export function transactionTypeLabel(type?: string | null): string {
   if (!type) return 'Transaction';
   return TRANSACTION_TYPE_LABELS[type] || titleCase(type);
 }
 
+/** Today's date in YYYY-MM-DD for date inputs. */
 export function todayInputDate(): string {
   const now = new Date();
   const y = now.getFullYear();
@@ -196,6 +212,7 @@ export function todayInputDate(): string {
   return `${y}-${m}-${d}`;
 }
 
+/** Compute the from/to item range for a paginated list. */
 export function pageRange(page: number, limit: number, total: number): { from: number; to: number } {
   if (total === 0) return { from: 0, to: 0 };
   const from = (page - 1) * limit + 1;
@@ -203,6 +220,7 @@ export function pageRange(page: number, limit: number, total: number): { from: n
   return { from, to };
 }
 
+/** Ordinal suffix for a day number (1st, 2nd, 3rd...). */
 export function ordinal(day: number): string {
   const rem100 = day % 100;
   if (rem100 >= 11 && rem100 <= 13) return `${day}th`;

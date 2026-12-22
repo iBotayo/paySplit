@@ -1,5 +1,7 @@
+// Progress UI component.
 import { cn } from '../../lib/cn';
 
+/** Horizontal progress bar with clamped value. */
 export function ProgressBar({
   value,
   className,

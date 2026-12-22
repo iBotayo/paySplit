@@ -1,3 +1,4 @@
+// Toast UI component.
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { CheckCircle2, Info, AlertTriangle, XCircle, X } from 'lucide-react';
 import { cn } from '../../lib/cn';
@@ -36,6 +37,7 @@ const iconStyles: Record<ToastTone, ReactNode> = {
 
 let nextId = 1;
 
+/** Toast notification provider and renderer. */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
 
@@ -99,6 +101,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/** Hook to show toast notifications. */
 export function useToast(): ToastContextValue {
   const ctx = useContext(ToastContext);
   if (!ctx) throw new Error('useToast must be used inside ToastProvider');

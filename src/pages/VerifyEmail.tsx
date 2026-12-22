@@ -1,3 +1,4 @@
+// VerifyEmail page.
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
@@ -14,6 +15,7 @@ interface LocationState {
   notice?: string;
 }
 
+/** Email verification page. */
 export default function VerifyEmail() {
   const navigate = useNavigate();
   const location = useLocation();

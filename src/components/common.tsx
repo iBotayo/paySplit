@@ -1,3 +1,4 @@
+// Shared UI helpers: status badges, transaction icons, amount text, KYC gate, rule value labels.
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -33,11 +34,13 @@ const STATUS_TEXT: Record<string, string> = {
   insufficient_funds: 'Skipped — insufficient funds',
 };
 
+/** Map a status value to a human-readable label. */
 export function statusLabel(status?: string | null): string {
   if (!status) return 'Unknown';
   return STATUS_TEXT[status] || titleCase(status);
 }
 
+/** Badge showing a transaction/status label with appropriate tone. */
 export function StatusBadge({ status, className, icon = true }: { status?: string | null; className?: string; icon?: boolean }) {
   const tone: Tone =
     status === 'partially_completed' || status === 'partial'
@@ -52,6 +55,7 @@ export function StatusBadge({ status, className, icon = true }: { status?: strin
   );
 }
 
+/** Icon for a transaction type based on type and direction. */
 export function TransactionTypeIcon({ type, direction, className }: { type: string; direction?: string; className?: string }) {
   const common = cn('size-[18px]', className);
   if (type === 'salary_credit') return <ArrowDownLeft className={cn(common, 'text-success-600')} aria-hidden="true" />;
@@ -67,6 +71,7 @@ export function TransactionTypeIcon({ type, direction, className }: { type: stri
   );
 }
 
+/** Formatted amount text with sign and muted styling for failed/reversed. */
 export function AmountText({
   transaction,
   className,
@@ -93,6 +98,7 @@ export function AmountText({
   );
 }
 
+/** KYC verification prompt card linking to the KYC page. */
 export function KycGate({
   title = 'Verify your identity to unlock this',
   description = 'Identity verification (KYC) is required before you can move money, add beneficiaries or run a split. It takes about 2 minutes.',
@@ -133,6 +139,7 @@ export function KycGate({
   );
 }
 
+/** Display a split rule value (percentage or fixed amount). */
 export function RuleValue({
   method,
   displayValue,
@@ -158,10 +165,12 @@ export function RuleValue({
   );
 }
 
+/** Label for a split rule method (percentage vs fixed). */
 export function SplitRuleTypeLabel({ method }: { method: string }) {
   return <>{method === 'percentage' ? 'Percentage' : 'Fixed amount'}</>;
 }
 
+/** Section heading with optional description and action. */
 export function SectionTitle({
   title,
   description,
@@ -184,6 +193,7 @@ export function SectionTitle({
   );
 }
 
+/** Split icon used in navigation. */
 export function SplitIcon() {
   return <Split className="size-5" aria-hidden="true" />;
 }

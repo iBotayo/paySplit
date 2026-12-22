@@ -1,9 +1,11 @@
+// States UI component.
 import type { ReactNode } from 'react';
 import { AlertTriangle, Inbox, Loader2, RefreshCw, WifiOff } from 'lucide-react';
 import { ApiError } from '../../lib/api';
 import { Button } from './Button';
 import { cn } from '../../lib/cn';
 
+/** Spinning loader indicator. */
 export function Spinner({ className, label }: { className?: string; label?: string }) {
   return (
     <span className="inline-flex items-center gap-2" role="status">
@@ -14,6 +16,7 @@ export function Spinner({ className, label }: { className?: string; label?: stri
   );
 }
 
+/** Full-area loading placeholder. */
 export function PageLoader({ label = 'Loading…' }: { label?: string }) {
   return (
     <div className="flex min-h-[320px] flex-col items-center justify-center gap-3 py-16" role="status">
@@ -23,10 +26,12 @@ export function PageLoader({ label = 'Loading…' }: { label?: string }) {
   );
 }
 
+/** Skeleton loading placeholder. */
 export function Skeleton({ className }: { className?: string }) {
   return <div className={cn('skeleton', className)} aria-hidden="true" />;
 }
 
+/** Empty-state illustration with title and action. */
 export function EmptyState({
   icon,
   title,
@@ -52,6 +57,7 @@ export function EmptyState({
   );
 }
 
+/** Error-state block with retry action. */
 export function ErrorState({
   error,
   onRetry,
@@ -91,6 +97,7 @@ export function ErrorState({
   );
 }
 
+/** Inline alert banner with tone styling. */
 export function InlineAlert({
   tone = 'info',
   title,

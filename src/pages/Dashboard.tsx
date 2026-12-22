@@ -1,3 +1,4 @@
+// Dashboard page.
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -56,6 +57,7 @@ function todayLabel() {
 
 const WALLET_ICONS = [Plane, HeartPulse, Briefcase, WalletIcon];
 
+/** Main dashboard page. */
 export default function Dashboard() {
   const { user, onboarding, refresh, kycApproved } = useAuth();
   const [runOpen, setRunOpen] = useState(false);

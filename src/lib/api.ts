@@ -1,11 +1,18 @@
+// Central HTTP client for the PaySplit backend. All API calls go through `api`.
+
+// Backend base URL. Defaults to the dev backend; override with VITE_API_BASE_URL.
 export const API_BASE = (
   import.meta.env.VITE_API_BASE_URL || 'https://paysplit-be-dev-14573850302.europe-west1.run.app/api/v1'
 ).replace(/\/+$/, '');
 
+// Local-storage key for the access token.
 const TOKEN_KEY = 'paysplit.accessToken';
+// Session-storage key for the short-lived setup token used during onboarding.
 const SETUP_TOKEN_KEY = 'paysplit.setupToken';
+// Custom event dispatched when the server returns 401 on an authenticated request.
 export const AUTH_EXPIRED_EVENT = 'paysplit:auth-expired';
 
+// In-memory-safe access to the access token in localStorage.
 export const tokenStore = {
   get: () => {
     try {
@@ -30,6 +37,7 @@ export const tokenStore = {
   },
 };
 
+// Same as tokenStore but backed by sessionStorage for the setup token.
 export const setupTokenStore = {
   get: () => {
     try {
@@ -54,6 +62,7 @@ export const setupTokenStore = {
   },
 };
 
+// Error thrown by `api` carrying HTTP status, optional code and raw payload.
 export class ApiError extends Error {
   status: number;
   code?: string;
@@ -70,6 +79,7 @@ export class ApiError extends Error {
 
 type QueryValue = string | number | boolean | undefined | null;
 
+// Options accepted by the `api` request helper.
 export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
@@ -82,6 +92,7 @@ export interface RequestOptions {
   raw?: boolean;
 }
 
+// Build a full URL from a path and optional query params.
 function buildUrl(path: string, query?: Record<string, QueryValue>) {
   const base = path.startsWith('http') ? path : `${API_BASE}${path.startsWith('/') ? '' : '/'}${path}`;
   if (!query) return base;
@@ -93,6 +104,7 @@ function buildUrl(path: string, query?: Record<string, QueryValue>) {
   return qs ? `${base}${base.includes('?') ? '&' : '?'}${qs}` : base;
 }
 
+// Extract a human-readable message from an API error payload.
 function extractMessage(payload: unknown, fallback: string): string {
   if (typeof payload === 'string' && payload.trim()) {
     const trimmed = payload.trim();
@@ -110,6 +122,7 @@ function extractMessage(payload: unknown, fallback: string): string {
   return fallback;
 }
 
+// Perform an authenticated JSON request and return the parsed response.
 export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', body, formData, query, signal, timeoutMs = 30000, skipAuth = false } = options;
   const token = options.token !== undefined ? options.token : tokenStore.get();
@@ -177,6 +190,7 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
   return data as T;
 }
 
+// Default error message for a given HTTP status code.
 function defaultMessageForStatus(status: number): string {
   if (status === 401) return 'Your session has expired. Sign in again to continue.';
   if (status === 403) return 'You do not have access to this action yet.';
@@ -187,17 +201,19 @@ function defaultMessageForStatus(status: number): string {
   return 'Something went wrong. Try again.';
 }
 
+// Extract a message from any thrown error.
 export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) return error.message;
   if (error instanceof Error) return error.message;
   return 'Something went wrong. Try again.';
 }
 
+// Type guard: is the value an ApiError, optionally with a given code.
 export function isApiError(error: unknown, code?: string): error is ApiError {
   return error instanceof ApiError && (code ? error.code === code : true);
 }
 
-/** Download a file from an authenticated GET endpoint (e.g. CSV statement export). */
+// Download a file from an authenticated GET endpoint (e.g. CSV statement export).
 export async function downloadFromApi(path: string, filename: string, query?: Record<string, QueryValue>) {
   const token = tokenStore.get();
   const response = await fetch(buildUrl(path, query), {
@@ -217,6 +233,7 @@ export async function downloadFromApi(path: string, filename: string, query?: Re
   saveBlob(blob, filename);
 }
 
+// Trigger a browser download for a Blob.
 export function saveBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

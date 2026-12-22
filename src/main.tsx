@@ -1,3 +1,4 @@
+// App entry point: React root, router, query client, auth and toast providers.
 import '@fontsource-variable/inter';
 import './index.css';
 import React from 'react';

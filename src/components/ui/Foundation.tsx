@@ -1,7 +1,9 @@
+// Foundation UI component.
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import { pageRange } from '../../lib/format';
 
+/** Pagination control with page window and prev/next. */
 export function Pagination({
   page,
   pages,

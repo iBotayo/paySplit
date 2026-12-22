@@ -1,3 +1,4 @@
+// Wallets page.
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -21,6 +22,7 @@ const WALLET_TONES = [
 
 type ActivityFilter = 'all' | 'in' | 'out';
 
+/** Wallets list page. */
 export default function Wallets() {
   const walletsQ = useQuery({
     queryKey: ['wallets'],

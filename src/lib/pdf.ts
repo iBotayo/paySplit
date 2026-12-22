@@ -1,14 +1,17 @@
+// PDF generation for transaction receipts and statements.
 import { jsPDF } from 'jspdf';
 import type { Transaction, User } from './types';
 import { formatDate, formatDateTime, titleCase, transactionTypeLabel } from './format';
 
 // jsPDF's built-in fonts do not include the naira glyph, so PDFs use "NGN".
+// Format a kobo amount as "NGN x,xxx.xx" for PDF output.
 function pdfMoney(minorUnits: number | null | undefined): string {
   const value = Math.abs(minorUnits ?? 0) / 100;
   const formatted = new Intl.NumberFormat('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
   return `NGN ${formatted}`;
 }
 
+// Draw the branded header band at the top of a PDF page.
 function drawHeader(doc: jsPDF, title: string, subtitle: string) {
   doc.setFillColor(51, 167, 245);
   doc.rect(0, 0, 210, 30, 'F');
@@ -25,6 +28,7 @@ function drawHeader(doc: jsPDF, title: string, subtitle: string) {
   doc.text(subtitle, 196, 21, { align: 'right' });
 }
 
+// Draw a label/value row with a divider line.
 function drawRow(doc: jsPDF, label: string, value: string, y: number, x = 14, width = 182) {
   doc.setDrawColor(234, 236, 240);
   doc.line(x, y + 2.5, x + width, y + 2.5);
@@ -39,6 +43,7 @@ function drawRow(doc: jsPDF, label: string, value: string, y: number, x = 14, wi
   return y + 8 + (lines.length - 1) * 4.5 + 5;
 }
 
+// Build a single-transaction receipt PDF.
 export function buildReceiptPdf(tx: Transaction, user: Pick<User, 'firstName' | 'lastName' | 'email'>): Blob {
   const doc = new jsPDF();
   drawHeader(doc, 'Transaction receipt', `Generated ${formatDate(new Date().toISOString(), 'short')}`);
@@ -82,6 +87,7 @@ export function buildReceiptPdf(tx: Transaction, user: Pick<User, 'firstName' | 
   return doc.output('blob');
 }
 
+// Build a multi-transaction statement PDF.
 export function buildStatementPdf(
   transactions: Transaction[],
   user: Pick<User, 'firstName' | 'lastName' | 'email'>,

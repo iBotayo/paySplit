@@ -13,6 +13,7 @@ export type KycStatusValue =
   | 'reverification_required'
   | (string & {});
 
+/** User. */
 export interface User {
   id: string;
   email: string;
@@ -29,6 +30,7 @@ export interface User {
   lastLoginAt?: string | null;
 }
 
+/** Onboarding. */
 export interface Onboarding {
   emailVerified: boolean;
   passwordSet: boolean;
@@ -51,6 +53,7 @@ export interface Onboarding {
   nextStep: string | null;
 }
 
+/** Auth Response. */
 export interface AuthResponse {
   accessToken: string;
   tokenType: string;
@@ -59,22 +62,26 @@ export interface AuthResponse {
   onboarding: Onboarding;
 }
 
+/** Me Response. */
 export interface MeResponse {
   user: User;
   onboarding: Onboarding;
 }
 
+/** Category. */
 export interface Category {
   id: string;
   name: string;
   slug: string;
 }
 
+/** Accent Color. */
 export interface AccentColor {
   key: string;
   hex: string;
 }
 
+/** Wallet. */
 export interface Wallet {
   id: string;
   name: string;
@@ -89,6 +96,7 @@ export interface Wallet {
   updatedAt: string;
 }
 
+/** Split Rule. */
 export interface SplitRule {
   id: string;
   name: string;
@@ -112,6 +120,7 @@ export interface SplitRule {
   updatedAt: string;
 }
 
+/** Wallet Detail. */
 export interface WalletDetail extends Wallet {
   stats: {
     availableBalance: number;
@@ -121,6 +130,7 @@ export interface WalletDetail extends Wallet {
   linkedRule: SplitRule | null;
 }
 
+/** Rule Summary. */
 export interface RuleSummary {
   baselineSalary: number | null;
   totalAllocated: number;
@@ -143,6 +153,7 @@ export interface RuleSummary {
   }>;
 }
 
+/** Beneficiary Row. */
 export interface BeneficiaryRow {
   id: string;
   accountName: string;
@@ -157,12 +168,14 @@ export interface BeneficiaryRow {
   createdAt: string;
 }
 
+/** Beneficiary Detail. */
 export interface BeneficiaryDetail extends BeneficiaryRow {
   linkedRule: SplitRule | null;
   stats?: { totalAllocated?: number; totalTransfers?: number };
   totalAllocated?: number;
 }
 
+/** Transaction. */
 export interface Transaction {
   id: string;
   reference: string;
@@ -191,11 +204,13 @@ export interface Transaction {
   failureReason?: string | null;
 }
 
+/** Paged. */
 export interface Paged<T> {
   data: T[];
   pagination: { total: number; page: number; limit: number; pages: number };
 }
 
+/** Salary Account. */
 export interface SalaryAccount {
   status: string;
   accountNumber: string | null;
@@ -208,6 +223,7 @@ export interface SalaryAccount {
   accountName: string;
 }
 
+/** Income. */
 export interface Income {
   employerName: string;
   monthlyAmount: number;
@@ -218,6 +234,7 @@ export interface Income {
   updatedAt?: string;
 }
 
+/** Dashboard Summary. */
 export interface DashboardSummary {
   firstName: string;
   tier: number;
@@ -237,6 +254,7 @@ export interface DashboardSummary {
   onboarding: Onboarding;
 }
 
+/** Cash Flow Bucket. */
 export interface CashFlowBucket {
   period: string;
   inflow: number;
@@ -245,6 +263,7 @@ export interface CashFlowBucket {
   movedBack: number;
 }
 
+/** Cash Flow. */
 export interface CashFlow {
   from: string;
   to: string;
@@ -254,6 +273,7 @@ export interface CashFlow {
   monthOverMonth: { current: number; previous: number; changePercent: number | null };
 }
 
+/** Notification Item. */
 export interface NotificationItem {
   id: string;
   title?: string;
@@ -269,12 +289,14 @@ export interface NotificationItem {
   metadata?: Record<string, unknown>;
 }
 
+/** Notifications Response. */
 export interface NotificationsResponse {
   data: NotificationItem[];
   pagination: { total: number; page: number; limit: number; pages: number };
   unreadCount: number;
 }
 
+/** Kyc Country. */
 export interface KycCountry {
   code: string;
   name: string;
@@ -284,6 +306,7 @@ export interface KycCountry {
   methods: string[];
 }
 
+/** Kyc Step State. */
 export interface KycStepState {
   status: KycStatusValue;
   failureReason?: string | null;
@@ -291,6 +314,7 @@ export interface KycStepState {
   retryAvailableAt?: string | null;
 }
 
+/** Kyc Status. */
 export interface KycStatus {
   kycStatus: KycStatusValue;
   currentStep: 'profile' | 'identity' | 'liveness' | 'complete' | string;
@@ -302,18 +326,21 @@ export interface KycStatus {
   onboarding?: Onboarding;
 }
 
+/** Notification Prefs. */
 export interface NotificationPrefs {
   preferences: Record<'push' | 'sms' | 'email', Record<string, boolean>>;
   topics: Record<string, string>;
   deliveredChannels: string[];
 }
 
+/** Notification Preferences Response. */
 export interface NotificationPreferencesResponse {
   preferences: NotificationPrefs['preferences'];
   topics: Record<string, string>;
   deliveredChannels: string[];
 }
 
+/** Profile Response. */
 export interface ProfileResponse {
   user: User;
   accountId: string;
@@ -327,11 +354,13 @@ export interface ProfileResponse {
   onboarding: Onboarding;
 }
 
+/** Bank. */
 export interface Bank {
   code: string;
   name: string;
 }
 
+/** Split Run Allocation. */
 export interface SplitRunAllocation {
   id?: string;
   ruleId?: string;
@@ -353,6 +382,7 @@ export interface SplitRunAllocation {
   reference?: string | null;
 }
 
+/** Split Run. */
 export interface SplitRun {
   id: string;
   reference?: string;
@@ -378,6 +408,7 @@ export interface SplitRun {
   [key: string]: unknown;
 }
 
+/** Setup Income Response. */
 export interface SetupIncomeResponse {
   income: Income | null;
   onboarding?: Onboarding;

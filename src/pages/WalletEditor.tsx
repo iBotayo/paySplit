@@ -1,3 +1,4 @@
+// WalletEditor page.
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { X } from 'lucide-react';
@@ -6,6 +7,7 @@ import type { Wallet, WalletDetail as WalletDetailType } from '../lib/types';
 import { ErrorState, PageLoader } from '../components/ui/States';
 import { WalletForm } from '../components/forms/WalletForm';
 
+/** Create/edit wallet page. */
 export default function WalletEditor({ mode }: { mode: 'create' | 'edit' }) {
   const { id = '' } = useParams();
   const navigate = useNavigate();

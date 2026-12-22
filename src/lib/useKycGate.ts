@@ -1,3 +1,4 @@
+// Hook that reports whether the user can perform KYC-gated actions.
 import { useAuth } from './auth';
 
 /** Shared helper: is the signed-in user allowed to move money / create restricted resources? */

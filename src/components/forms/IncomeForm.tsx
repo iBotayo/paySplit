@@ -1,3 +1,4 @@
+// Income (salary source) form.
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, CalendarDays } from 'lucide-react';
@@ -9,6 +10,7 @@ import { Input, Select } from '../ui/Input';
 import { Button } from '../ui/Button';
 import { useToast } from '../ui/Toast';
 
+/** Form for setting salary income details. */
 export function IncomeForm({
   initial,
   onSaved,

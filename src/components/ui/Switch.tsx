@@ -1,5 +1,7 @@
+// Switch UI component.
 import { cn } from '../../lib/cn';
 
+/** Toggle switch control. */
 export function Switch({
   checked,
   onChange,

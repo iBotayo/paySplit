@@ -1,3 +1,4 @@
+// Run Now modal: preview active rules and execute a split run.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -13,6 +14,7 @@ import { EmptyState, ErrorState, Skeleton } from './ui/States';
 import { KycGate, statusLabel } from './common';
 import { useAuth } from '../lib/auth';
 
+/** Modal to preview and run active split rules now. */
 export function RunNowModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const queryClient = useQueryClient();
   const { kycApproved, user } = useAuth();
@@ -212,6 +214,7 @@ export function RunNowModal({ open, onClose }: { open: boolean; onClose: () => v
   );
 }
 
+// Result view shown after a run completes.
 function RunResultView({ run }: { run: ReturnType<typeof normalizeRun> }) {
   return (
     <div className="space-y-5">

@@ -1,3 +1,4 @@
+// Wallet create/edit form.
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, Check } from 'lucide-react';
@@ -21,6 +22,7 @@ const FALLBACK_COLORS: AccentColor[] = [
   { key: 'pink', hex: '#EC4899' },
 ];
 
+/** Form for creating or editing a wallet. */
 export function WalletForm({
   initial,
   mode,
