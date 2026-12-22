@@ -309,6 +309,7 @@ export default function Kyc() {
                       await invalidateAll();
                       setStep('liveness');
                     }}
+                    onRefresh={invalidateAll}
                     onApproved={onApproved}
                     onGoProfile={() => setStep('profile')}
                     onGoLiveness={() => setStep('liveness')}
@@ -533,6 +534,7 @@ function IdentityStep({
   profileCountry,
   region,
   onDone,
+  onRefresh,
   onApproved,
   onGoProfile,
   onGoLiveness,
@@ -541,6 +543,7 @@ function IdentityStep({
   profileCountry: KycCountry | null;
   region: string;
   onDone: () => Promise<void>;
+  onRefresh: () => Promise<void>;
   onApproved: () => Promise<void>;
   onGoProfile: () => void;
   onGoLiveness: () => void;
@@ -590,6 +593,7 @@ function IdentityStep({
       region={region}
       countryName={profileCountry?.name || 'your country'}
       onDone={onDone}
+      onRefresh={onRefresh}
       onApproved={onApproved}
     />
   );
@@ -600,12 +604,14 @@ function IdentityRegionPicker({
   region,
   countryName,
   onDone,
+  onRefresh,
   onApproved,
 }: {
   status: KycStatus;
   region: string;
   countryName: string;
   onDone: () => Promise<void>;
+  onRefresh: () => Promise<void>;
   onApproved: () => Promise<void>;
 }) {
   const [regionOverride, setRegionOverride] = useState<'nigeria' | 'international' | null>(null);
@@ -658,9 +664,9 @@ function IdentityRegionPicker({
 
       <div className="mt-6">
         {regionChoice === 'nigeria' ? (
-          <NigeriaIdentityForm status={status} onDone={onDone} onApproved={onApproved} />
+          <NigeriaIdentityForm status={status} onDone={onDone} onRefresh={onRefresh} onApproved={onApproved} />
         ) : (
-          <InternationalIdentityForm status={status} countryName={countryName} onDone={onDone} onApproved={onApproved} />
+          <InternationalIdentityForm status={status} countryName={countryName} onDone={onDone} onRefresh={onRefresh} onApproved={onApproved} />
         )}
       </div>
     </div>
@@ -670,10 +676,12 @@ function IdentityRegionPicker({
 function NigeriaIdentityForm({
   status,
   onDone,
+  onRefresh,
   onApproved,
 }: {
   status: KycStatus;
   onDone: () => Promise<void>;
+  onRefresh: () => Promise<void>;
   onApproved: () => Promise<void>;
 }) {
   const toast = useToast();
@@ -700,12 +708,39 @@ function NigeriaIdentityForm({
       });
       const nextStatus = String(res?.kycStatus || res?.status || '');
       const nextStep = String(res?.nextStep || '');
-      toast.success(`${method.toUpperCase()} accepted`, 'Next: complete your liveness (selfie) check.');
-      if (nextStatus === 'approved') {
+      const identityStatus = String(res?.identityStatus || (res as any)?.steps?.identity?.status || '');
+      // Confirm with a fresh status read so we only advance when identity is actually verified.
+      let fresh: KycStatus | null = null;
+      try {
+        fresh = await api<KycStatus>('/kyc/status');
+      } catch {
+        fresh = null;
+      }
+      const verified =
+        nextStatus === 'approved' ||
+        identityStatus.toLowerCase() === 'passed' ||
+        identityStatus.toLowerCase() === 'verified' ||
+        identityStatus.toLowerCase() === 'approved' ||
+        nextStep === 'liveness' ||
+        nextStep === 'complete' ||
+        (fresh?.kycStatus === 'approved') ||
+        (fresh ? isPassed(fresh.steps.identity.status) : false) ||
+        (fresh?.currentStep === 'liveness' || fresh?.currentStep === 'complete');
+      if (nextStatus === 'approved' || (fresh?.kycStatus === 'approved')) {
+        toast.success(`${method.toUpperCase()} accepted`, 'Next: complete your liveness (selfie) check.');
         await onApproved();
-      } else {
+      } else if (verified) {
+        toast.success(`${method.toUpperCase()} accepted`, 'Next: complete your liveness (selfie) check.');
         await onDone();
-        if (nextStep === 'complete' && nextStatus === 'approved') await onApproved();
+      } else {
+        const reason =
+          (typeof res?.message === 'string' && res.message) ||
+          fresh?.steps.identity.failureReason ||
+          status.steps.identity.failureReason ||
+          'Identity not found. Please check the number and try again.';
+        setError(reason);
+        toast.error ? toast.error('Identity not verified', reason) : null;
+        await onRefresh();
       }
     } catch (err) {
       if (err instanceof ApiError) {
@@ -714,7 +749,7 @@ function NigeriaIdentityForm({
       } else {
         setError('We could not verify that number right now. Check your connection and try again.');
       }
-      await onDone();
+      await onRefresh();
     } finally {
       setSubmitting(false);
     }
@@ -810,11 +845,13 @@ function InternationalIdentityForm({
   status,
   countryName,
   onDone,
+  onRefresh,
   onApproved,
 }: {
   status: KycStatus;
   countryName: string;
   onDone: () => Promise<void>;
+  onRefresh: () => Promise<void>;
   onApproved: () => Promise<void>;
 }) {
   const toast = useToast();
@@ -855,12 +892,43 @@ function InternationalIdentityForm({
       if (back) fd.append('back', back);
       const res = await api<Record<string, unknown>>('/kyc/identity/international', { method: 'POST', formData: fd });
       const nextStatus = String(res?.kycStatus || res?.status || '');
-      toast.success('Document uploaded', 'Next: complete your liveness (selfie) check.');
-      if (nextStatus === 'approved') await onApproved();
-      else await onDone();
+      const nextStep = String(res?.nextStep || '');
+      const identityStatus = String(res?.identityStatus || (res as any)?.steps?.identity?.status || '');
+      let fresh: KycStatus | null = null;
+      try {
+        fresh = await api<KycStatus>('/kyc/status');
+      } catch {
+        fresh = null;
+      }
+      const verified =
+        nextStatus === 'approved' ||
+        identityStatus.toLowerCase() === 'passed' ||
+        identityStatus.toLowerCase() === 'verified' ||
+        identityStatus.toLowerCase() === 'approved' ||
+        nextStep === 'liveness' ||
+        nextStep === 'complete' ||
+        (fresh?.kycStatus === 'approved') ||
+        (fresh ? isPassed(fresh.steps.identity.status) : false) ||
+        (fresh?.currentStep === 'liveness' || fresh?.currentStep === 'complete');
+      if (nextStatus === 'approved' || (fresh?.kycStatus === 'approved')) {
+        toast.success('Document uploaded', 'Next: complete your liveness (selfie) check.');
+        await onApproved();
+      } else if (verified) {
+        toast.success('Document uploaded', 'Next: complete your liveness (selfie) check.');
+        await onDone();
+      } else {
+        const reason =
+          (typeof res?.message === 'string' && res.message) ||
+          fresh?.steps.identity.failureReason ||
+          status.steps.identity.failureReason ||
+          'Identity not found. Please check your document and try again.';
+        setError(reason);
+        toast.error('Identity not verified', reason);
+        await onRefresh();
+      }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'We could not upload your document right now. Try again.');
-      await onDone();
+      await onRefresh();
     } finally {
       setSubmitting(false);
     }
