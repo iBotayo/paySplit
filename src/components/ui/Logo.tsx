@@ -8,7 +8,7 @@ const LOGO_PATHS = [
   'M62.9125 20.9375C63.275 20.575 63.275 19.975 62.9125 19.6125C62.55 19.25 61.95 19.25 61.5875 19.6125L59.1875 22.0125L60.5125 23.3375L62.9125 20.9375Z',
 ];
 
-export function LogoMark({ className }: { className?: string }) {
+export function LogoMark({ className, color = '#33A7F5' }: { className?: string; color?: string }) {
   return (
     <span
       className={cn('inline-flex size-8 shrink-0 items-center justify-center', className)}
@@ -16,7 +16,7 @@ export function LogoMark({ className }: { className?: string }) {
     >
       <svg viewBox="38 19 26 26" fill="none" className="size-8">
         {LOGO_PATHS.map((d, i) => (
-          <path key={i} d={d} fill="#33A7F5" />
+          <path key={i} d={d} fill={color} />
         ))}
       </svg>
     </span>

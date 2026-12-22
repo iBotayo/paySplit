@@ -7,7 +7,7 @@ import {
   Briefcase,
   CheckCircle2,
   ChevronRight,
-  Download,
+  Upload,
   HeartPulse,
   Landmark,
   Plane,
@@ -24,6 +24,7 @@ import type { CashFlow, DashboardSummary, Paged, Transaction, Wallet } from '../
 import { AmountText, StatusBadge, TransactionTypeIcon } from '../components/common';
 import { Button, ButtonLink } from '../components/ui/Button';
 import { EmptyState, ErrorState, Skeleton } from '../components/ui/States';
+import { Modal } from '../components/ui/Modal';
 import { CashFlowChart } from '../components/CashFlowChart';
 import { RunNowModal } from '../components/RunNowModal';
 import { SetupChecklistModal } from '../components/SetupChecklistModal';
@@ -59,6 +60,8 @@ export default function Dashboard() {
   const [runOpen, setRunOpen] = useState(false);
   const [setupOpen, setSetupOpen] = useState(false);
   const [autoSetupChecked, setAutoSetupChecked] = useState(false);
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
+  const [autoOnboardingChecked, setAutoOnboardingChecked] = useState(false);
   const [notifIndex, setNotifIndex] = useState(0);
   const [activityFilter, setActivityFilter] = useState<'all' | 'vaults' | 'transfer'>('all');
   const [activitySearch, setActivitySearch] = useState('');
@@ -105,6 +108,20 @@ export default function Dashboard() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [summary !== undefined, setupComplete, kycOk]);
+
+  useEffect(() => {
+    if (!summary || kycOk || autoOnboardingChecked) return;
+    setAutoOnboardingChecked(true);
+    try {
+      if (!sessionStorage.getItem('paysplit.onboardingAutoOpened')) {
+        sessionStorage.setItem('paysplit.onboardingAutoOpened', '1');
+        setOnboardingOpen(true);
+      }
+    } catch {
+      setOnboardingOpen(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [summary !== undefined, kycOk]);
 
   const wallets = useMemo(() => walletsQ.data ?? [], [walletsQ.data]);
   const transactions = txQ.data?.data ?? [];
@@ -204,131 +221,85 @@ export default function Dashboard() {
     <div className="space-y-6">
       {/* Hero band */}
       <section
-        className="relative overflow-hidden rounded-[28px] bg-[#0B1520] px-6 py-8 text-white sm:px-10 sm:py-10"
+        className="relative left-1/2 -mt-7 w-screen -translate-x-1/2 overflow-hidden bg-[#07121C] text-white"
         aria-labelledby="dashboard-greeting"
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_140%_at_85%_10%,rgba(51,167,245,0.55)_0%,rgba(10,27,45,0.65)_45%,rgba(8,17,28,0.95)_100%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_150%_at_68%_-10%,#15507D_0%,rgba(13,44,70,0.65)_38%,rgba(7,18,28,0)_72%)]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-full border-[46px] border-white/[0.06]"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(6,14,22,0.55)_0%,rgba(6,14,22,0)_30%,rgba(4,8,12,0.6)_100%)]"
         />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute right-24 top-1/2 h-[260px] w-[260px] -translate-y-1/2 rounded-full border-[28px] border-brand-500/20"
-        />
-        <div className="relative grid gap-6 lg:grid-cols-[1fr_auto_1fr] lg:items-center">
-          <div className="min-w-0">
-            <h1 id="dashboard-greeting" className="text-[30px] font-semibold leading-tight tracking-[-0.02em] sm:text-[38px]">
-              {greeting()}, {firstName}!
-            </h1>
-            <p className="mt-2 text-sm text-white/70">{todayLabel()}</p>
-          </div>
+        <div className="relative mx-auto flex min-h-[300px] w-full max-w-[1440px] flex-col justify-end px-6 pb-5 pt-10 sm:min-h-[348px] sm:px-10 sm:pb-6">
+          <div className="grid gap-6 lg:grid-cols-[1fr_auto_1fr] lg:items-end">
+            <div className="min-w-0 lg:pb-1">
+              <h1 id="dashboard-greeting" className="text-[32px] font-normal leading-[1.15] tracking-[-0.02em] text-white sm:text-[40px]">
+                {greeting()}, {firstName}!
+              </h1>
+              <p className="mt-1.5 text-[13px] font-semibold text-white">{todayLabel()}</p>
+            </div>
 
-          {/* Notification carousel */}
-          <div className="mx-auto w-full max-w-md">
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-white/80">
-                  <Bell className="size-3.5" aria-hidden="true" /> Notification
+            {/* Notification carousel over stacked cards */}
+            <div className="relative mx-auto w-full max-w-[340px] lg:-mb-8 lg:w-[340px]">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-8 hidden h-[230px] translate-x-9 rounded-[20px] border border-white/10 bg-[#0B1F30]/45 lg:block"
+              >
+                <span className="absolute right-5 top-5 inline-flex items-center gap-0.5 text-[13px] font-medium text-[#4DA9F7]/35">
+                  View <ChevronRight className="size-3.5" aria-hidden="true" />
                 </span>
-                <Link to="/app/transactions" className="text-xs font-medium text-brand-300 hover:underline">
-                  View &gt;
-                </Link>
               </div>
-              <p className="mt-2 text-sm text-white">{notif.body}</p>
-              <div className="mt-3 flex items-center gap-1.5">
-                {notifications.map((_, i) => (
-                  <span
-                    key={i}
-                    className={cn('h-1.5 rounded-full transition-all', i === notifIndex % notifications.length ? 'w-6 bg-brand-400' : 'w-1.5 bg-white/30')}
-                  />
-                ))}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-4 hidden h-[242px] translate-x-4 rounded-[20px] border border-white/10 bg-[#0B1D2D]/70 lg:block"
+              >
+                <span className="absolute right-5 top-5 inline-flex items-center gap-0.5 text-[13px] font-medium text-[#4DA9F7]/60">
+                  View <ChevronRight className="size-3.5" aria-hidden="true" />
+                </span>
+              </div>
+              <div className="relative flex min-h-[230px] flex-col rounded-[20px] border border-white/10 bg-gradient-to-b from-[#0F2436]/95 to-[#0A1B29]/95 p-5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.7)] backdrop-blur-md lg:min-h-[250px]">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="inline-flex items-center gap-2 text-[13px] font-medium text-white">
+                    <Bell className="size-4" aria-hidden="true" /> Notification
+                  </span>
+                  <Link to="/app/transactions" className="inline-flex items-center gap-0.5 text-[13px] font-medium text-[#4DA9F7] hover:underline">
+                    View <ChevronRight className="size-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+                <p className="mt-6 text-[17px] font-medium leading-[1.45] text-white">{notif.body}</p>
+                <div className="mt-auto flex items-center justify-center gap-2 pt-6">
+                  {notifications.map((_, i) => (
+                    <span
+                      key={i}
+                      className={cn(
+                        'rounded-full transition-all',
+                        i === notifIndex % notifications.length ? 'h-1.5 w-7 bg-[#33A7F5]' : 'size-1.5 bg-white/25',
+                      )}
+                    />
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-2.5">
-            <Link
-              to="/app/transactions"
-              className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-4 text-sm font-medium text-white transition hover:bg-white/15"
-            >
-              Export <Download className="size-4" aria-hidden="true" />
-            </Link>
-            <ButtonLink to="/app/wallets/new" size="md" leftIcon={<Plus className="size-4" />}>
-              Create Wallet
-            </ButtonLink>
+            <div className="flex flex-wrap items-center justify-end gap-3 lg:pb-1">
+              <Link
+                to="/app/transactions"
+                className="inline-flex h-[46px] items-center gap-2 rounded-[12px] border border-white/25 bg-white/[0.04] px-4 text-[13px] font-semibold text-white transition hover:bg-white/10"
+              >
+                Export <Upload className="size-4" aria-hidden="true" />
+              </Link>
+              <Link
+                to="/app/wallets/new"
+                className="inline-flex h-[46px] items-center gap-2 rounded-[12px] bg-[#33A7F5] px-5 text-[13px] font-semibold text-white transition hover:bg-[#2b96dd]"
+              >
+                <Plus className="size-4" aria-hidden="true" /> Create Wallet
+              </Link>
+            </div>
           </div>
         </div>
       </section>
-
-      {/* Complete Onboarding card (Figma dashboard-verif-modal) */}
-      {(!kycOk || !setupComplete) && (
-        <section
-          className="ml-auto w-full max-w-[360px] rounded-2xl border border-ink-200 bg-white p-5 shadow-card"
-          aria-labelledby="onboarding-title"
-        >
-          <p className="text-xs font-medium text-ink-500">Complete Onboarding</p>
-          <div className="mt-1.5 flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h2 id="onboarding-title" className="text-[15px] font-semibold leading-5 text-ink-900">
-                Complete your account setup
-              </h2>
-              <p className="mt-1 text-xs leading-5 text-ink-500">
-                Verify your account, complete KYC, and activate your salary partition.
-              </p>
-            </div>
-            <OnboardingRing percent={percent} />
-          </div>
-          <ul className="mt-4 space-y-2.5">
-            <li className="flex items-center justify-between gap-3 rounded-xl border border-ink-200 bg-white p-3">
-              <div className="min-w-0">
-                <p className="text-[13px] font-semibold text-ink-900">Signup Account</p>
-                <p className="text-xs text-ink-500">Email and PaySplit account</p>
-              </div>
-              {emailVerified ? (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success-50 px-2.5 py-1 text-[11px] font-semibold text-success-700">
-                  Verified <CheckCircle2 className="size-3" aria-hidden="true" />
-                </span>
-              ) : (
-                <span className="inline-flex shrink-0 rounded-full bg-ink-100 px-2.5 py-1 text-[11px] font-semibold text-ink-500">Pending</span>
-              )}
-            </li>
-            <li className="flex items-center justify-between gap-3 rounded-xl border border-ink-200 bg-white p-3">
-              <div className="min-w-0">
-                <p className="text-[13px] font-semibold text-ink-900">Complete KYC</p>
-                <p className="text-xs text-ink-500">Verify using a government-issued ID</p>
-              </div>
-              {kycOk ? (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success-50 px-2.5 py-1 text-[11px] font-semibold text-success-700">
-                  Verified <CheckCircle2 className="size-3" aria-hidden="true" />
-                </span>
-              ) : (
-                <ButtonLink to="/app/kyc" size="sm" className="h-8 shrink-0 rounded-lg px-3 text-xs">
-                  Set up KYC
-                </ButtonLink>
-              )}
-            </li>
-            <li className="flex items-center justify-between gap-3 rounded-xl border border-ink-200 bg-white p-3">
-              <div className="min-w-0">
-                <p className="text-[13px] font-semibold text-ink-900">Setup Checklist</p>
-                <p className="text-xs text-ink-500">Add salary source and set your first lock</p>
-              </div>
-              {setupComplete ? (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success-50 px-2.5 py-1 text-[11px] font-semibold text-success-700">
-                  Verified <CheckCircle2 className="size-3" aria-hidden="true" />
-                </span>
-              ) : (
-                <Button size="sm" onClick={() => setSetupOpen(true)} className="h-8 shrink-0 rounded-lg px-3 text-xs">
-                  Set up
-                </Button>
-              )}
-            </li>
-          </ul>
-        </section>
-      )}
 
       {/* Four metric cards */}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -703,6 +674,68 @@ export default function Dashboard() {
 
       <RunNowModal open={runOpen} onClose={() => setRunOpen(false)} />
       <SetupChecklistModal open={setupOpen} onClose={() => setSetupOpen(false)} />
+
+      <Modal
+        open={onboardingOpen}
+        onClose={() => setOnboardingOpen(false)}
+        title="Complete your account setup"
+        description="Verify your account, complete KYC, and activate your salary partition."
+        size="sm"
+        icon={<OnboardingRing percent={percent} />}
+      >
+        <ul className="space-y-2.5">
+          <li className="flex items-center justify-between gap-3 rounded-xl border border-ink-200 bg-white p-3">
+            <div className="min-w-0">
+              <p className="text-[13px] font-semibold text-ink-900">Signup Account</p>
+              <p className="text-xs text-ink-500">Email and PaySplit account</p>
+            </div>
+            {emailVerified ? (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success-50 px-2.5 py-1 text-[11px] font-semibold text-success-700">
+                Verified <CheckCircle2 className="size-3" aria-hidden="true" />
+              </span>
+            ) : (
+              <span className="inline-flex shrink-0 rounded-full bg-ink-100 px-2.5 py-1 text-[11px] font-semibold text-ink-500">Pending</span>
+            )}
+          </li>
+          <li className="flex items-center justify-between gap-3 rounded-xl border border-ink-200 bg-white p-3">
+            <div className="min-w-0">
+              <p className="text-[13px] font-semibold text-ink-900">Complete KYC</p>
+              <p className="text-xs text-ink-500">Verify using a government-issued ID</p>
+            </div>
+            {kycOk ? (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success-50 px-2.5 py-1 text-[11px] font-semibold text-success-700">
+                Verified <CheckCircle2 className="size-3" aria-hidden="true" />
+              </span>
+            ) : (
+              <ButtonLink to="/app/kyc" size="sm" onClick={() => setOnboardingOpen(false)} className="h-8 shrink-0 rounded-lg px-3 text-xs">
+                Set up KYC
+              </ButtonLink>
+            )}
+          </li>
+          <li className="flex items-center justify-between gap-3 rounded-xl border border-ink-200 bg-white p-3">
+            <div className="min-w-0">
+              <p className="text-[13px] font-semibold text-ink-900">Setup Checklist</p>
+              <p className="text-xs text-ink-500">Add salary source and set your first lock</p>
+            </div>
+            {setupComplete ? (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success-50 px-2.5 py-1 text-[11px] font-semibold text-success-700">
+                Verified <CheckCircle2 className="size-3" aria-hidden="true" />
+              </span>
+            ) : (
+              <Button
+                size="sm"
+                onClick={() => {
+                  setOnboardingOpen(false);
+                  setSetupOpen(true);
+                }}
+                className="h-8 shrink-0 rounded-lg px-3 text-xs"
+              >
+                Set up
+              </Button>
+            )}
+          </li>
+        </ul>
+      </Modal>
     </div>
   );
 }
