@@ -507,6 +507,7 @@ export function AppShell() {
         title="Sign out of Paysplit?"
         description="If you sign out, you will need to sign in again to access your account."
         size="sm"
+        placement="top-end-desktop"
         footer={
           <>
             <Button variant="secondary" onClick={() => setSignOutOpen(false)} disabled={signingOut} className="sm:flex-1">

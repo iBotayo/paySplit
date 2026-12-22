@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import {
+  Apple,
   ArrowRight,
   BadgeCheck,
   Banknote,
@@ -17,6 +18,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { LogoMark } from '../components/ui/Logo';
+import { Play } from 'lucide-react';
 import { ButtonLink } from '../components/ui/Button';
 import { useAuth } from '../lib/auth';
 
@@ -131,7 +133,8 @@ export default function Landing() {
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <div className="absolute -left-40 top-0 size-[560px] rounded-full bg-brand-500/25 blur-[130px]" />
+          <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#0B0D10] to-transparent" />
+          <div className="absolute -left-40 top-1/3 size-[560px] rounded-full bg-brand-500/20 blur-[130px]" />
           <div className="absolute -right-32 top-1/3 size-[520px] rounded-full bg-[#33A7F5]/15 blur-[130px]" />
         </div>
         <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-4 pb-20 pt-14 sm:px-6 lg:grid-cols-[1fr_1.08fr] lg:pb-28 lg:pt-20">
@@ -139,80 +142,35 @@ export default function Landing() {
             <h1 className="text-balance text-[42px] font-light leading-[1.06] tracking-[-0.03em] text-white sm:text-[54px] lg:text-[60px]">
               We automate salary partitions that ignite financial clarity.
             </h1>
-            <p className="mt-6 max-w-md text-[15px] leading-7 text-white/60">
-              PaySplit moves your payday into savings wallets and transfers to the people you care about — with rules you set once. Every naira is accounted for, every cycle.
-            </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <ButtonLink to="/signup" size="lg" rightIcon={<ArrowRight className="size-4" />} className="px-6">
-                Get Started
-              </ButtonLink>
-              <ButtonLink to="/login" size="lg" variant="ghost" className="text-white hover:bg-white/10 hover:text-white">
-                Login
-              </ButtonLink>
+              <a
+                href="#"
+                className="inline-flex items-center gap-3 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-white transition hover:bg-white/[0.1]"
+                aria-label="Download on the App Store"
+              >
+                <Apple className="size-7" aria-hidden="true" />
+                <span className="flex flex-col leading-tight">
+                  <span className="text-[10px] text-white/70">Download on the</span>
+                  <span className="text-sm font-semibold">App Store</span>
+                </span>
+              </a>
+              <a
+                href="#"
+                className="inline-flex items-center gap-3 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-white transition hover:bg-white/[0.1]"
+                aria-label="Download on Google Play"
+              >
+                <Play className="size-7" aria-hidden="true" />
+                <span className="flex flex-col leading-tight">
+                  <span className="text-[10px] text-white/70">Download on the</span>
+                  <span className="text-sm font-semibold">Google Play</span>
+                </span>
+              </a>
             </div>
-            <p className="mt-9 inline-flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-sm text-white/70">
-              <span className="size-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-              Works in your browser today · Mobile apps coming soon
-            </p>
           </div>
 
           {/* Product mock: laptop with dashboard preview */}
-          <div className="relative mx-auto w-full max-w-[620px]" aria-hidden="true">
-            <div className="absolute -inset-6 rounded-[36px] bg-brand-500/20 blur-3xl" />
-            <div className="relative rounded-[22px] border border-white/15 bg-gradient-to-b from-[#20262C] to-[#0F1215] p-2.5 shadow-[0_40px_120px_-24px_rgba(51,167,245,0.45)]">
-              <div className="rounded-[14px] border border-white/10 bg-[#0E1216] p-2">
-                <div className="rounded-xl bg-[#F5F7F9] p-4">
-                  <div className="flex items-center justify-between text-[9px] text-ink-500">
-                    <span className="inline-flex items-center gap-1 font-semibold text-ink-900">
-                      <LogoMark className="size-3.5" /> Paysplit
-                    </span>
-                    <span className="hidden items-center gap-3 sm:flex">
-                      <span className="font-medium text-ink-900">Dashboard</span>
-                      <span>Transactions</span>
-                      <span>Destination</span>
-                      <span>Split Rules</span>
-                    </span>
-                    <span className="size-4 rounded-full bg-ink-200" />
-                  </div>
-                  <p className="mt-4 text-[11px] text-ink-500">Good Afternoon, Paul!</p>
-                  <div className="mt-2 grid grid-cols-3 gap-2">
-                    <div className="rounded-lg border border-ink-200 bg-white p-2">
-                      <p className="text-[8px] text-ink-500">Salary Account Balance</p>
-                      <p className="mt-0.5 text-[13px] font-semibold text-ink-900">₦850,000</p>
-                    </div>
-                    <div className="rounded-lg border border-ink-200 bg-white p-2">
-                      <p className="text-[8px] text-ink-500">Split Allocation</p>
-                      <p className="mt-0.5 text-[13px] font-semibold text-ink-900">₦612,500</p>
-                    </div>
-                    <div className="rounded-lg border border-ink-200 bg-white p-2">
-                      <p className="text-[8px] text-ink-500">Next Split Run</p>
-                      <p className="mt-0.5 text-[12px] font-semibold text-ink-900">Nov 25, 2026</p>
-                    </div>
-                  </div>
-                  <div className="mt-2 grid grid-cols-[1.4fr_1fr] gap-2">
-                    <div className="rounded-lg border border-ink-200 bg-white p-2.5">
-                      <p className="text-[8px] text-ink-500">Salary Allocation &amp; Split Cash Flow</p>
-                      <div className="mt-3 flex h-16 items-end gap-1.5">
-                        {[38, 52, 30, 64, 74, 44, 58, 36, 50, 28].map((h, i) => (
-                          <span
-                            key={i}
-                            className={i === 4 ? 'flex-1 rounded-t bg-brand-500' : 'flex-1 rounded-t bg-ink-200'}
-                            style={{ height: `${h}%` }}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                    <div className="flex flex-col items-center rounded-lg border border-ink-200 bg-white p-2.5">
-                      <p className="self-start text-[8px] text-ink-500">Salary Partition</p>
-                      <div className="relative mt-2 flex size-[72px] items-center justify-center rounded-full border-[9px] border-brand-500/80">
-                        <span className="text-[8px] text-ink-400">₦237,500</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="mx-auto -mb-4 mt-2 h-3 w-[112%] -translate-x-[5%] rounded-b-[16px] bg-gradient-to-b from-[#2A3036] to-[#15191D]" />
+          <div className="relative mx-auto w-full max-w-[620px]">
+            <img src="/macbook-image.png" alt="PaySplit dashboard preview on a laptop" className="w-full h-auto" />
           </div>
         </div>
       </section>

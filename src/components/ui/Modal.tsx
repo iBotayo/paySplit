@@ -26,8 +26,8 @@ export interface ModalProps {
   hideClose?: boolean;
   className?: string;
   icon?: ReactNode;
-  /** Where to place the dialog. `top-end` puts it at the top-right on desktop and top-center on mobile. */
-  placement?: 'center' | 'top-end';
+  /** Where to place the dialog. `top-end` puts it at the top-right on desktop and top-center on mobile. `top-end-desktop` keeps the default mobile position and puts it at the top-right on desktop. */
+  placement?: 'center' | 'top-end' | 'top-end-desktop';
 }
 
 export function Modal({ open, onClose, title, description, children, footer, size = 'md', hideClose, className, icon, placement = 'center' }: ModalProps) {
@@ -92,7 +92,9 @@ export function Modal({ open, onClose, title, description, children, footer, siz
         'fixed inset-0 z-[70] flex p-4 sm:p-6',
         placement === 'top-end'
           ? 'items-start justify-center sm:justify-end'
-          : 'items-end justify-center sm:items-center',
+          : placement === 'top-end-desktop'
+            ? 'items-end justify-center sm:items-start sm:justify-end'
+            : 'items-end justify-center sm:items-center',
       )}
     >
       <div
