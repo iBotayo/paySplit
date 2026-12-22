@@ -26,9 +26,11 @@ export interface ModalProps {
   hideClose?: boolean;
   className?: string;
   icon?: ReactNode;
+  /** Where to place the dialog. `top-end` puts it at the top-right on desktop and top-center on mobile. */
+  placement?: 'center' | 'top-end';
 }
 
-export function Modal({ open, onClose, title, description, children, footer, size = 'md', hideClose, className, icon }: ModalProps) {
+export function Modal({ open, onClose, title, description, children, footer, size = 'md', hideClose, className, icon, placement = 'center' }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
 
@@ -85,7 +87,14 @@ export function Modal({ open, onClose, title, description, children, footer, siz
   if (!open) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-6">
+    <div
+      className={cn(
+        'fixed inset-0 z-[70] flex p-4 sm:p-6',
+        placement === 'top-end'
+          ? 'items-start justify-center sm:justify-end'
+          : 'items-end justify-center sm:items-center',
+      )}
+    >
       <div
         className="absolute inset-0 bg-ink-900/45 backdrop-blur-[2px] animate-fade-in"
         onClick={onClose}
