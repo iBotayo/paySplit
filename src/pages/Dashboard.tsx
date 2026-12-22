@@ -304,23 +304,25 @@ export default function Dashboard() {
 
       {!kycOk && (
         <section className="rounded-2xl border border-warn-500/25 bg-warn-50 p-5" aria-labelledby="kyc-prompt-title">
-          <div className="flex items-start gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-warn-600 shadow-sm">
-              <ShieldAlert className="size-5" aria-hidden="true" />
-            </span>
-            <div className="min-w-0">
-              <h2 id="kyc-prompt-title" className="text-sm font-semibold text-warn-700">Your identity verification needs attention</h2>
-              <p className="mt-0.5 text-[13px] leading-5 text-warn-700/85">
-                Status: Action required. Verify your identity to unlock transfers, rules and your salary account.
-              </p>
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-start gap-3 min-w-0">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-warn-600 shadow-sm">
+                <ShieldAlert className="size-5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <h2 id="kyc-prompt-title" className="text-sm font-semibold text-warn-700">Your identity verification needs attention</h2>
+                <p className="mt-0.5 text-[13px] leading-5 text-warn-700/85">
+                  Status: Action required. Verify your identity to unlock transfers, rules and your salary account.
+                </p>
+              </div>
             </div>
+            <Link
+              to="/app/kyc"
+              className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-brand-500 text-[13px] font-semibold text-white transition hover:bg-brand-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25 lg:h-9 lg:w-auto lg:px-4"
+            >
+              Complete KYC
+            </Link>
           </div>
-          <Link
-            to="/app/kyc"
-            className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-xl bg-brand-500 text-[13px] font-semibold text-white transition hover:bg-brand-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
-          >
-            Complete KYC
-          </Link>
         </section>
       )}
 
