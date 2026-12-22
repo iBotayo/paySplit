@@ -2,12 +2,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronRight, FileText, ReceiptText, Search, SlidersHorizontal, Upload, X } from 'lucide-react';
-import { api, downloadFromApi, errorMessage, saveBlob } from '../lib/api';
-import { useAuth } from '../lib/auth';
+import { ChevronRight, ReceiptText, Search, SlidersHorizontal, Upload, X } from 'lucide-react';
+import { api, downloadFromApi, errorMessage } from '../lib/api';
 import { cn } from '../lib/cn';
 import { formatDate, todayInputDate } from '../lib/format';
-import { buildStatementPdf } from '../lib/pdf';
 import type { Paged, Transaction } from '../lib/types';
 import { PageHeader } from '../components/PageHeader';
 import { AmountText, StatusBadge, TransactionTypeIcon } from '../components/common';
@@ -59,7 +57,6 @@ const STATUS_OPTIONS = [
 
 /** Transactions list page. */
 export default function Transactions() {
-  const { user } = useAuth();
   const toast = useToast();
   const [searchParams] = useSearchParams();
   const [type, setType] = useState<TypeTab>('all');
@@ -71,7 +68,6 @@ export default function Transactions() {
   const [search, setSearch] = useState(searchParams.get('search') ?? '');
   const [page, setPage] = useState(1);
   const [csvLoading, setCsvLoading] = useState(false);
-  const [pdfLoading, setPdfLoading] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
 
   useEffect(() => {
@@ -123,34 +119,6 @@ export default function Transactions() {
     }
   }
 
-  async function exportPdf() {
-    setPdfLoading(true);
-    try {
-      const res = await api<Paged<Transaction>>('/transactions', { query: { ...filters, page: 1, limit: 500 } });
-      if (!res.data.length) {
-        toast.info('No transactions to export', 'Change or clear your filters and try again.');
-        return;
-      }
-      const filterParts = [
-        type !== 'all' ? `Type: ${type}` : null,
-        status ? `Status: ${status}` : null,
-        from || to ? `${from || 'beginning'} to ${to || 'today'}` : null,
-        search ? `Search: ${search}` : null,
-      ].filter(Boolean) as string[];
-      const blob = buildStatementPdf(res.data, user || { firstName: 'PaySplit', lastName: 'User', email: '' }, {
-        from: from || undefined,
-        to: to || undefined,
-        filterLabel: filterParts.join(' · ') || undefined,
-      });
-      saveBlob(blob, `paysplit-statement-${todayInputDate()}.pdf`);
-      toast.success('Statement downloaded', `PDF with ${res.data.length} transaction${res.data.length === 1 ? '' : 's'}.`);
-    } catch (error) {
-      toast.error('Could not create PDF', errorMessage(error));
-    } finally {
-      setPdfLoading(false);
-    }
-  }
-
   const data = txQ.data;
 
   return (
@@ -160,9 +128,6 @@ export default function Transactions() {
         breadcrumb={[{ label: 'Dashboard', to: '/app' }, { label: 'Transactions' }]}
         actions={
           <>
-            <Button variant="secondary" onClick={exportPdf} loading={pdfLoading} leftIcon={<FileText className="size-4" />}>
-              PDF statement
-            </Button>
             <Button onClick={exportCsv} loading={csvLoading} leftIcon={<Upload className="size-4" />}>
               Export Statement CSV
             </Button>
