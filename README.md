@@ -105,6 +105,7 @@ The hosted API returns `403 KYC_REQUIRED` for several actions before identity ap
 | **lucide-react** | Consistent 1.75px icon set matching the design. |
 | **jsPDF** | Client-side PDF receipts and statements without a backend dependency. |
 | **@fontsource-variable/inter** | Self-hosted Inter variable font (no external font request). |
+| **Vercel** | Hosts the static build; supports `VITE_API_BASE_URL` env vars and SPA route rewrites (`vercel.json`). |
 
 ### Folder structure
 ```
