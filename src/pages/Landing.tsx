@@ -133,19 +133,20 @@ export default function Landing() {
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#0B0D10] to-transparent" />
-          <div className="absolute -left-40 top-1/3 size-[560px] rounded-full bg-brand-500/20 blur-[130px]" />
-          <div className="absolute -right-32 top-1/3 size-[520px] rounded-full bg-[#33A7F5]/15 blur-[130px]" />
+          <div className="absolute left-0 top-1/2 size-[640px] -translate-y-1/2 rounded-full bg-[#33A7F5]/18 blur-[150px]" />
         </div>
         <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-4 pb-20 pt-14 sm:px-6 lg:grid-cols-[1fr_1.08fr] lg:pb-28 lg:pt-20">
           <div>
-            <h1 className="text-balance text-[42px] font-light leading-[1.06] tracking-[-0.03em] text-white sm:text-[54px] lg:text-[60px]">
-              We automate salary partitions that ignite financial clarity.
+            <h1 className="text-balance text-[42px] font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-[54px] lg:text-[60px]">
+              We automate<br />
+              salary partitions<br />
+              that ignite<br />
+              financial clarity.
             </h1>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <a
                 href="#"
-                className="inline-flex items-center gap-3 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-white transition hover:bg-white/[0.1]"
+                className="inline-flex items-center gap-3 rounded-xl border border-white/15 bg-black px-4 py-2.5 text-white transition hover:bg-black/80"
                 aria-label="Download on the App Store"
               >
                 <Apple className="size-7" aria-hidden="true" />
@@ -156,13 +157,13 @@ export default function Landing() {
               </a>
               <a
                 href="#"
-                className="inline-flex items-center gap-3 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-white transition hover:bg-white/[0.1]"
+                className="inline-flex items-center gap-3 rounded-xl border border-white/15 bg-black px-4 py-2.5 text-white transition hover:bg-black/80"
                 aria-label="Download on Google Play"
               >
                 <Play className="size-7" aria-hidden="true" />
                 <span className="flex flex-col leading-tight">
                   <span className="text-[10px] text-white/70">Download on the</span>
-                  <span className="text-sm font-semibold">Google Play</span>
+                  <span className="text-sm font-semibold">Google play</span>
                 </span>
               </a>
             </div>
