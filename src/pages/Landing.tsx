@@ -129,12 +129,11 @@ export default function Landing() {
       </header>
 
       {/* Hero */}
-      <section
-        className="relative overflow-hidden bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: "url('/macbook-image.png')" }}
-      >
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#0B0D10]/65" />
-        <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-14 sm:px-6 lg:pb-28 lg:pt-20">
+      <section className="relative overflow-hidden">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <div className="absolute left-0 top-1/2 size-[640px] -translate-y-1/2 rounded-full bg-[#33A7F5]/18 blur-[150px]" />
+        </div>
+        <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-4 pb-20 pt-14 sm:px-6 lg:grid-cols-[1fr_1.08fr] lg:pb-28 lg:pt-20">
           <div>
             <h1 className="text-balance text-[42px] font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-[54px] lg:text-[60px]">
               We automate<br />
@@ -180,6 +179,64 @@ export default function Landing() {
             </div>
           </div>
 
+          {/* Product mock: laptop with dashboard preview */}
+          <div className="relative mx-auto w-full max-w-[620px]" aria-hidden="true">
+            <div className="absolute -inset-6 rounded-[36px] bg-brand-500/20 blur-3xl" />
+            <div className="relative rounded-[22px] border border-white/15 bg-gradient-to-b from-[#20262C] to-[#0F1215] p-2.5 shadow-[0_40px_120px_-24px_rgba(51,167,245,0.45)]">
+              <div className="rounded-[14px] border border-white/10 bg-[#0E1216] p-2">
+                <div className="rounded-xl bg-[#F5F7F9] p-4">
+                  <div className="flex items-center justify-between text-[9px] text-ink-500">
+                    <span className="inline-flex items-center gap-1 font-semibold text-ink-900">
+                      <LogoMark className="size-3.5" /> Paysplit
+                    </span>
+                    <span className="hidden items-center gap-3 sm:flex">
+                      <span className="font-medium text-ink-900">Dashboard</span>
+                      <span>Transactions</span>
+                      <span>Destination</span>
+                      <span>Split Rules</span>
+                    </span>
+                    <span className="size-4 rounded-full bg-ink-200" />
+                  </div>
+                  <p className="mt-4 text-[11px] text-ink-500">Good Afternoon, Paul!</p>
+                  <div className="mt-2 grid grid-cols-3 gap-2">
+                    <div className="rounded-lg border border-ink-200 bg-white p-2">
+                      <p className="text-[8px] text-ink-500">Salary Account Balance</p>
+                      <p className="mt-0.5 text-[13px] font-semibold text-ink-900">₦850,000</p>
+                    </div>
+                    <div className="rounded-lg border border-ink-200 bg-white p-2">
+                      <p className="text-[8px] text-ink-500">Split Allocation</p>
+                      <p className="mt-0.5 text-[13px] font-semibold text-ink-900">₦612,500</p>
+                    </div>
+                    <div className="rounded-lg border border-ink-200 bg-white p-2">
+                      <p className="text-[8px] text-ink-500">Next Split Run</p>
+                      <p className="mt-0.5 text-[12px] font-semibold text-ink-900">Nov 25, 2026</p>
+                    </div>
+                  </div>
+                  <div className="mt-2 grid grid-cols-[1.4fr_1fr] gap-2">
+                    <div className="rounded-lg border border-ink-200 bg-white p-2.5">
+                      <p className="text-[8px] text-ink-500">Salary Allocation &amp; Split Cash Flow</p>
+                      <div className="mt-3 flex h-16 items-end gap-1.5">
+                        {[38, 52, 30, 64, 74, 44, 58, 36, 50, 28].map((h, i) => (
+                          <span
+                            key={i}
+                            className={i === 4 ? 'flex-1 rounded-t bg-brand-500' : 'flex-1 rounded-t bg-ink-200'}
+                            style={{ height: `${h}%` }}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                    <div className="flex flex-col items-center rounded-lg border border-ink-200 bg-white p-2.5">
+                      <p className="self-start text-[8px] text-ink-500">Salary Partition</p>
+                      <div className="relative mt-2 flex size-[72px] items-center justify-center rounded-full border-[9px] border-brand-500/80">
+                        <span className="text-[8px] text-ink-400">₦237,500</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="mx-auto -mb-4 mt-2 h-3 w-full rounded-b-[16px] bg-gradient-to-b from-[#2A3036] to-[#15191D]" />
+          </div>
         </div>
       </section>
 
