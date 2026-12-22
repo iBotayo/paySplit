@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import {
-  Apple,
   ArrowRight,
   BadgeCheck,
   Banknote,
@@ -18,7 +17,6 @@ import {
   Zap,
 } from 'lucide-react';
 import { LogoMark } from '../components/ui/Logo';
-import { Play } from 'lucide-react';
 import { ButtonLink } from '../components/ui/Button';
 import { useAuth } from '../lib/auth';
 
@@ -149,7 +147,9 @@ export default function Landing() {
                 className="inline-flex items-center gap-3 rounded-xl border border-white/15 bg-black px-4 py-2.5 text-white transition hover:bg-black/80"
                 aria-label="Download on the App Store"
               >
-                <Apple className="size-7" aria-hidden="true" />
+                <svg viewBox="0 0 384 512" className="size-7 fill-white" aria-hidden="true">
+                  <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-14.6 0-49.6-19.7-76.6-19.7C63.6 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 46.9 126.7 93.4 125.2 25.4-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.6 17.9 46.9-.7 78.9-82.5 91-119.3-56.8-24-66.5-90.3-66.5-91.9zM252.8 96.7c18.8-23.9 33.3-57.5 29.7-91.7-29.2 1.9-63.5 20.2-83.8 45.3-18.3 22.5-35.4 57.4-31.2 90.5 31.9 2.4 63-16.7 85.3-44.1z" />
+                </svg>
                 <span className="flex flex-col leading-tight">
                   <span className="text-[10px] text-white/70">Download on the</span>
                   <span className="text-sm font-semibold">App Store</span>
@@ -160,7 +160,17 @@ export default function Landing() {
                 className="inline-flex items-center gap-3 rounded-xl border border-white/15 bg-black px-4 py-2.5 text-white transition hover:bg-black/80"
                 aria-label="Download on Google Play"
               >
-                <Play className="size-7" aria-hidden="true" />
+                <svg viewBox="0 0 24 24" className="size-7" aria-hidden="true">
+                  <polygon points="4,2 20,12 4,22" fill="url(#gp)" />
+                  <defs>
+                    <linearGradient id="gp" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor="#00C853" />
+                      <stop offset="45%" stopColor="#FFD600" />
+                      <stop offset="70%" stopColor="#FF3D00" />
+                      <stop offset="100%" stopColor="#2962FF" />
+                    </linearGradient>
+                  </defs>
+                </svg>
                 <span className="flex flex-col leading-tight">
                   <span className="text-[10px] text-white/70">Download on the</span>
                   <span className="text-sm font-semibold">Google play</span>
@@ -170,8 +180,12 @@ export default function Landing() {
           </div>
 
           {/* Product mock: laptop with dashboard preview */}
-          <div className="relative mx-auto w-full max-w-[620px]">
-            <img src="/macbook-image.png" alt="PaySplit dashboard preview on a laptop" className="w-full h-auto" />
+          <div className="relative mx-auto w-full max-w-[620px] [perspective:1400px]">
+            <img
+              src="/macbook-image.png"
+              alt="PaySplit dashboard preview on a laptop"
+              className="w-full h-auto rounded-[22px] shadow-[0_45px_90px_-25px_rgba(0,0,0,0.7)] [transform:rotateY(-14deg)_rotateX(4deg)]"
+            />
           </div>
         </div>
       </section>
