@@ -1,8 +1,10 @@
+// ConfirmDialog UI component.
 import type { ReactNode } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { Modal } from './Modal';
 import { Button } from './Button';
 
+/** Modal confirmation dialog with confirm/cancel actions. */
 export function ConfirmDialog({
   open,
   onClose,

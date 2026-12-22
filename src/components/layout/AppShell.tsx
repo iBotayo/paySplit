@@ -1,3 +1,4 @@
+// App shell: sidebar navigation, top bar, sign-out modal, and route outlet.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate, Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -414,6 +415,7 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
   );
 }
 
+/** Main app layout with sidebar, top bar and sign-out modal. */
 export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [signOutOpen, setSignOutOpen] = useState(false);

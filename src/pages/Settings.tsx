@@ -1,3 +1,4 @@
+// Settings page.
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -44,6 +45,7 @@ const CHANNELS: Array<{ key: 'push' | 'sms' | 'email'; label: string }> = [
   { key: 'email', label: 'Email Notifications' },
 ];
 
+/** Settings page. */
 export default function Settings() {
   const { refresh } = useAuth();
   const queryClient = useQueryClient();

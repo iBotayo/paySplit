@@ -1,3 +1,4 @@
+// Analytics page.
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight, Download } from 'lucide-react';
@@ -8,6 +9,7 @@ import { PageHeader } from '../components/PageHeader';
 import { CashFlowChart } from '../components/CashFlowChart';
 import { ErrorState, Skeleton } from '../components/ui/States';
 
+/** Analytics and cash-flow insights page. */
 export default function Analytics() {
   const summaryQ = useQuery({
     queryKey: ['dashboard', 'summary'],

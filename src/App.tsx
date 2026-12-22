@@ -1,3 +1,4 @@
+// App routing: public routes, protected app shell, and scroll-to-top on navigation.
 import { useEffect } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
@@ -29,6 +30,7 @@ import Kyc from './pages/Kyc';
 import Analytics from './pages/Analytics';
 import NotFound from './pages/NotFound';
 
+// Scroll to top on route change.
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -37,6 +39,7 @@ function ScrollToTop() {
   return null;
 }
 
+// Guard that redirects unauthenticated users to login.
 function ProtectedRoute() {
   const { status } = useAuth();
   const location = useLocation();
@@ -59,6 +62,7 @@ function ProtectedRoute() {
   return <Outlet />;
 }
 
+/** App. */
 export default function App() {
   return (
     <>

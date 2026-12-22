@@ -1,3 +1,4 @@
+// Input UI component.
 import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { AlertCircle, ChevronDown } from 'lucide-react';
 import { cn } from '../../lib/cn';
@@ -13,6 +14,7 @@ interface FieldWrapProps {
   children: ReactNode;
 }
 
+/** Wrapper rendering label, input and error/hint. */
 export function FieldWrap({ id, label, hint, error, required, optional, className, children }: FieldWrapProps) {
   return (
     <div className={cn('w-full', className)}>
@@ -42,6 +44,7 @@ export function FieldWrap({ id, label, hint, error, required, optional, classNam
   );
 }
 
+/** Props for the Input component. */
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: ReactNode;
   hint?: ReactNode;
@@ -52,6 +55,7 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   wrapClassName?: string;
 }
 
+/** Text input with label, hint and error display. */
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   { label, hint, error, optional, leftIcon, rightSlot, className, wrapClassName, id, required, ...rest },
   ref,
@@ -87,6 +91,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   );
 });
 
+/** Props for the Select component. */
 export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   label?: ReactNode;
   hint?: ReactNode;
@@ -96,6 +101,7 @@ export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   children: ReactNode;
 }
 
+/** Styled select dropdown. */
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select(
   { label, hint, error, optional, className, wrapClassName, id, required, children, ...rest },
   ref,
@@ -126,6 +132,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   );
 });
 
+/** Props for the Textarea component. */
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: ReactNode;
   hint?: ReactNode;
@@ -134,6 +141,7 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
   wrapClassName?: string;
 }
 
+/** Multi-line text input. */
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
   { label, hint, error, optional, className, wrapClassName, id, required, ...rest },
   ref,

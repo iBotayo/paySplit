@@ -1,3 +1,4 @@
+// Landing page.
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -83,6 +84,7 @@ const example = [
   { label: 'Savings wallet', type: 'Fixed', amount: '₦200,000', color: '#22A447' },
 ];
 
+/** Marketing landing page. */
 export default function Landing() {
   const { isAuthenticated } = useAuth();
 

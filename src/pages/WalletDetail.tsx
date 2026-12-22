@@ -1,3 +1,4 @@
+// WalletDetail page.
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -34,6 +35,7 @@ import { useToast } from '../components/ui/Toast';
 
 type TxFilter = 'all' | 'allocated' | 'moved';
 
+/** Wallet detail page. */
 export default function WalletDetail() {
   const { id = '' } = useParams();
   const navigate = useNavigate();

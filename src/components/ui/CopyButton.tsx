@@ -1,3 +1,4 @@
+// CopyButton UI component.
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { cn } from '../../lib/cn';
@@ -27,6 +28,7 @@ export async function copyToClipboard(text: string): Promise<boolean> {
   }
 }
 
+/** Button that copies a value to the clipboard. */
 export function CopyButton({
   value,
   label = 'Copy',

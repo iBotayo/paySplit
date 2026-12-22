@@ -1,3 +1,4 @@
+// Signup page.
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { AlertCircle, Mail } from 'lucide-react';
@@ -15,6 +16,7 @@ interface SignupErrors {
   form?: string;
 }
 
+/** Signup page. */
 export default function Signup() {
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();

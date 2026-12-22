@@ -1,3 +1,4 @@
+// SetPassword page.
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, Check, Eye, EyeOff, Lock, Star, X } from 'lucide-react';
@@ -10,6 +11,7 @@ import { useAuth } from '../lib/auth';
 import { PASSWORD_RULES, passwordValid } from '../lib/validation';
 import type { AuthResponse } from '../lib/types';
 
+/** Set password page. */
 export default function SetPassword() {
   const navigate = useNavigate();
   const { setSession } = useAuth();

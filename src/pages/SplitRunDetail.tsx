@@ -1,3 +1,4 @@
+// SplitRunDetail page.
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, ArrowRightLeft, ReceiptText, Split, TriangleAlert, Wallet as WalletIcon } from 'lucide-react';
@@ -17,6 +18,7 @@ function itemTone(status: string) {
   return 'neutral' as const;
 }
 
+/** Split run detail page. */
 export default function SplitRunDetail() {
   const { id = '' } = useParams();
   const runQ = useQuery({

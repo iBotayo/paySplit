@@ -1,3 +1,4 @@
+// Badge UI component.
 import type { ReactNode } from 'react';
 import { CheckCircle2, Clock3, AlertTriangle, XCircle, Info, MinusCircle } from 'lucide-react';
 import { cn } from '../../lib/cn';
@@ -21,6 +22,7 @@ const icons: Record<Tone, ReactNode> = {
   info: <Info className="size-3.5" aria-hidden="true" />,
 };
 
+/** Pill badge with tone-based colors and optional icon/dot. */
 export function Badge({
   tone = 'neutral',
   children,

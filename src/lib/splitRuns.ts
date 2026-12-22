@@ -1,5 +1,7 @@
+// Normalization and helpers for split run data.
 import type { SplitRun, SplitRunAllocation, Transaction } from './types';
 
+/** Normalized Run Item. */
 export interface NormalizedRunItem {
   id: string;
   ruleId?: string;
@@ -18,6 +20,7 @@ export interface NormalizedRunItem {
   transactionId?: string | null;
 }
 
+/** Normalized Run. */
 export interface NormalizedRun {
   id: string;
   reference: string;
@@ -34,6 +37,7 @@ export interface NormalizedRun {
   skipped: NormalizedRunItem[];
 }
 
+// Coerce the first finite number from a list of candidate values.
 function num(...values: unknown[]): number | null {
   for (const value of values) {
     if (typeof value === 'number' && Number.isFinite(value)) return value;
@@ -41,6 +45,7 @@ function num(...values: unknown[]): number | null {
   return null;
 }
 
+// Coerce the first non-empty string from a list of candidate values.
 function str(...values: unknown[]): string | null {
   for (const value of values) {
     if (typeof value === 'string' && value.trim()) return value;
@@ -48,6 +53,7 @@ function str(...values: unknown[]): string | null {
   return null;
 }
 
+// Map a raw allocation entry into the normalized item shape.
 function mapItem(raw: SplitRunAllocation, fallbackIndex: number): NormalizedRunItem {
   const requested = num(raw.requestedAmount, raw.amount, raw.actualAmount, raw.allocatedAmount) ?? 0;
   const allocated = num(raw.allocatedAmount, raw.actualAmount, raw.status === 'success' ? raw.amount : undefined, raw.status === 'success' ? requested : undefined) ?? 0;
@@ -71,6 +77,7 @@ function mapItem(raw: SplitRunAllocation, fallbackIndex: number): NormalizedRunI
   };
 }
 
+// Map a transaction into a normalized run item (fallback when no allocations).
 function mapTransaction(tx: Transaction, index: number): NormalizedRunItem {
   const success = tx.status === 'success' || tx.status === 'completed';
   return {
@@ -157,6 +164,7 @@ export function normalizeRun(input: SplitRun | (Record<string, unknown> & { id?:
   };
 }
 
+// Derive an overall run status from its items and skipped entries.
 function deriveStatus(items: NormalizedRunItem[], skipped: NormalizedRunItem[]): string {
   const success = items.filter((i) => i.status === 'success' || i.status === 'completed').length;
   const pending = items.filter((i) => ['pending', 'processing', 'retrying'].includes(i.status)).length;
@@ -169,6 +177,7 @@ function deriveStatus(items: NormalizedRunItem[], skipped: NormalizedRunItem[]):
   return 'pending';
 }
 
+// Derive a human trigger label from raw run metadata.
 function triggerLabel(raw: Record<string, unknown>): string {
   const value = (
     str(raw.trigger, raw.source, raw.type, raw.mode, raw.kind, raw.executionType) ||
@@ -179,6 +188,7 @@ function triggerLabel(raw: Record<string, unknown>): string {
   return 'Split run';
 }
 
+// Map a run status to a UI tone.
 export function runStatusTone(status: string): 'success' | 'pending' | 'danger' | 'warning' | 'neutral' {
   switch (status) {
     case 'success':
@@ -197,6 +207,7 @@ export function runStatusTone(status: string): 'success' | 'pending' | 'danger' 
   }
 }
 
+// Human-readable label for a run status.
 export function runStatusLabel(status: string): string {
   switch (status) {
     case 'success':

@@ -1,3 +1,4 @@
+// Transactions page.
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -56,6 +57,7 @@ const STATUS_OPTIONS = [
   { value: 'reversed', label: 'Reversed' },
 ];
 
+/** Transactions list page. */
 export default function Transactions() {
   const { user } = useAuth();
   const toast = useToast();

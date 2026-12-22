@@ -1,3 +1,4 @@
+// Salary allocation and split cash-flow bar chart.
 import { useMemo } from 'react';
 import { BarChart3, TrendingDown, TrendingUp } from 'lucide-react';
 import type { CashFlow } from '../lib/types';
@@ -5,6 +6,7 @@ import { formatMoney } from '../lib/format';
 import { cn } from '../lib/cn';
 import { Skeleton } from './ui/States';
 
+// Format a YYYY-MM period as a short month label.
 function shortMonth(period: string): string {
   const [year, month] = period.split('-').map(Number);
   if (!year || !month) return period;
@@ -12,6 +14,7 @@ function shortMonth(period: string): string {
   return new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' }).format(date);
 }
 
+/** Bar chart of salary in vs allocations over periods. */
 export function CashFlowChart({ data, loading, className, bare = false }: { data?: CashFlow; loading?: boolean; className?: string; bare?: boolean }) {
   const max = useMemo(() => {
     if (!data) return 0;

@@ -1,3 +1,4 @@
+// BeneficiaryDetail page.
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -48,6 +49,7 @@ function formatTxDate(iso: string | null | undefined): string {
   }
 }
 
+/** Beneficiary detail page. */
 export default function BeneficiaryDetail() {
   const { id = '' } = useParams();
   const navigate = useNavigate();

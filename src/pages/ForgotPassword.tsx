@@ -1,3 +1,4 @@
+// ForgotPassword page.
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, Check, CheckCircle2, Eye, EyeOff, Lock, Mail, X } from 'lucide-react';
@@ -10,6 +11,7 @@ import { isValidEmail, PASSWORD_RULES, passwordValid } from '../lib/validation';
 
 type Step = 'email' | 'code' | 'reset' | 'done';
 
+/** Forgot password page. */
 export default function ForgotPassword() {
   const navigate = useNavigate();
   const [step, setStep] = useState<Step>('email');

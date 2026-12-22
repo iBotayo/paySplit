@@ -1,11 +1,14 @@
+// Tabs UI component.
 import { cn } from '../../lib/cn';
 
+/** Tab item definition. */
 export interface TabItem<T extends string = string> {
   value: T;
   label: string;
   count?: number;
 }
 
+/** Horizontal tab list. */
 export function Tabs<T extends string>({
   items,
   value,
@@ -57,6 +60,7 @@ export function Tabs<T extends string>({
   );
 }
 
+/** Filter pill buttons. */
 export function FilterPills<T extends string>({
   items,
   value,

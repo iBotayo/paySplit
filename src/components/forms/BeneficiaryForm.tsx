@@ -1,3 +1,4 @@
+// Beneficiary create/edit form.
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, BadgeCheck, Landmark, Search } from 'lucide-react';
@@ -27,6 +28,7 @@ function extractAccountName(res: ResolveResponse | null): string | null {
   return typeof candidate === 'string' && candidate.trim() ? candidate.trim() : null;
 }
 
+/** Form for creating or editing a beneficiary. */
 export function BeneficiaryForm({
   initial,
   mode,

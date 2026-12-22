@@ -1,3 +1,4 @@
+// SplitRuns page.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -13,6 +14,7 @@ import { ButtonLink } from '../components/ui/Button';
 import { EmptyState, ErrorState, Skeleton } from '../components/ui/States';
 import { Pagination } from '../components/ui/Foundation';
 
+/** Split runs list page. */
 export default function SplitRuns() {
   const [page, setPage] = useState(1);
   const runsQ = useQuery({

@@ -1,6 +1,8 @@
+// Avatar UI component.
 import { cn } from '../../lib/cn';
 import { getInitials } from '../../lib/format';
 
+/** Avatar with initials fallback and optional image. */
 export function Avatar({
   firstName,
   lastName,
@@ -38,6 +40,7 @@ export function Avatar({
   );
 }
 
+/** Avatar showing initials or an icon with a colored background. */
 export function NameAvatar({
   name,
   color,

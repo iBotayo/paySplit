@@ -1,3 +1,4 @@
+// SplitRules page.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -46,6 +47,7 @@ function formatListDate(iso: string | null | undefined): string {
   }
 }
 
+/** Split rules list page. */
 export default function SplitRules() {
   const { kycApproved, user } = useAuth();
   const kycOk = kycApproved || user?.kycStatus === 'approved';

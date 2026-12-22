@@ -1,3 +1,4 @@
+// Beneficiaries page.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -18,6 +19,7 @@ import { useToast } from '../components/ui/Toast';
 
 type StatusFilter = 'all' | 'active' | 'paused';
 
+/** Beneficiaries list page. */
 export default function Beneficiaries() {
   const { kycApproved, user } = useAuth();
   const kycOk = kycApproved || user?.kycStatus === 'approved';
