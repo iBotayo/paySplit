@@ -194,3 +194,7 @@ Checks run on this branch:
 - **Salary simulation**: the salary-credit simulation endpoint exists in the API but is not exposed as a user-facing action in the app (it is a sandbox/testing utility).
 - **Deployment and demo video**: not included in this branch — no hosting credentials were provided. The app builds to static files (`dist/`) and can be deployed to any static host; set `VITE_API_BASE_URL` if needed and rewrite unknown paths to `index.html` for client-side routing. `vercel.json` adds this rewrite for Vercel.
 - **Bundle size**: the production JS bundle is ~957 kB (~273 kB gzipped); jsPDF and html2canvas load with the transactions pages. Route-level code splitting would be the next optimisation if needed.
+
+
+[demo-video.webm](https://github.com/user-attachments/assets/1ed5e36d-db65-4973-b66c-d1dff6ca6b16)
+
