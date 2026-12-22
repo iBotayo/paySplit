@@ -27,12 +27,16 @@ export function WalletForm({
   onSaved,
   onCancel,
   showSaveAndRule = true,
+  hideActions = false,
+  formId,
 }: {
   initial?: Wallet | null;
   mode: 'create' | 'edit';
   onSaved?: (wallet: Wallet, intent: 'save' | 'save-rule') => void;
   onCancel?: () => void;
   showSaveAndRule?: boolean;
+  hideActions?: boolean;
+  formId?: string;
 }) {
   const queryClient = useQueryClient();
   const { refresh } = useAuth();
@@ -52,6 +56,7 @@ export function WalletForm({
   const [categoryId, setCategoryId] = useState(initial?.category?.id || '');
   const [accentColor, setAccentColor] = useState(initial?.accentColor || 'green');
   const [target, setTarget] = useState(koboToInput(initial?.targetAmount));
+  const [noTarget, setNoTarget] = useState(false);
   const [errors, setErrors] = useState<{ name?: string; categoryId?: string; target?: string; form?: string }>({});
   const [pendingIntent, setPendingIntent] = useState<'save' | 'save-rule' | null>(null);
 
@@ -80,7 +85,7 @@ export function WalletForm({
     else if (trimmedName.length > 60) next.name = 'Wallet name must be 60 characters or fewer.';
     if (!categoryId) next.categoryId = 'Choose a category for this wallet.';
     let targetAmount: number | null = null;
-    if (target.trim()) {
+    if (!noTarget && target.trim()) {
       targetAmount = parseNairaToKobo(target);
       if (targetAmount === null) next.target = 'Enter a valid target amount, like 1,500,000, or leave it empty.';
     }
@@ -107,12 +112,13 @@ export function WalletForm({
 
   return (
     <form
+      id={formId}
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
         submit(mode === 'create' ? 'save' : 'save');
       }}
       noValidate
-      className="space-y-5"
+      className="space-y-4"
     >
       {errors.form && (
         <div className="flex items-start gap-2.5 rounded-xl border border-danger-500/20 bg-danger-50 px-4 py-3 text-[13px] leading-5 text-danger-700" role="alert">
@@ -121,34 +127,69 @@ export function WalletForm({
         </div>
       )}
 
-      <Input
-        label="Wallet name"
-        placeholder="e.g. Children school fees"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        error={errors.name}
-        maxLength={60}
-        hint={`${name.trim().length}/60 characters`}
-        required
-      />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Input
+          label="Wallet Name"
+          placeholder="e.g. Children school fees"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          error={errors.name}
+          maxLength={60}
+          hint={`${name.trim().length}/60 characters`}
+          required
+        />
 
-      <Select
-        label="Category"
-        value={categoryId}
-        onChange={(e) => setCategoryId(e.target.value)}
-        error={errors.categoryId}
-        required
-      >
-        <option value="">Select a category</option>
-        {categories.map((category) => (
-          <option key={category.id} value={category.id}>
-            {category.name}
-          </option>
-        ))}
-      </Select>
+        <Select
+          label="Select Category"
+          value={categoryId}
+          onChange={(e) => setCategoryId(e.target.value)}
+          error={errors.categoryId}
+          required
+        >
+          <option value="">Select a category</option>
+          {categories.map((category) => (
+            <option key={category.id} value={category.id}>
+              {category.name}
+            </option>
+          ))}
+        </Select>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
+        <Input
+          label="Budget Target Amount (₦)"
+          optional
+          disabled={noTarget}
+          inputMode="decimal"
+          placeholder="e.g. 1,500,000"
+          value={noTarget ? '' : target}
+          onChange={(e) => setTarget(formatNumber(e.target.value))}
+          error={errors.target}
+          leftIcon={<span className="text-sm font-medium text-ink-500">₦</span>}
+          hint={
+            noTarget
+              ? 'No target amount will be saved.'
+              : target && parseNairaToKobo(target)
+                ? `Target: ${formatMoney(parseNairaToKobo(target))}. A target is a goal marker — it does not lock funds.`
+                : 'Leave empty for a wallet with no targeted amount.'
+          }
+        />
+        <label className="flex cursor-pointer select-none items-center gap-2.5 rounded-xl border border-ink-200 px-4 py-3 text-sm text-ink-700 sm:mt-7">
+          <input
+            type="checkbox"
+            checked={noTarget}
+            onChange={(e) => {
+              setNoTarget(e.target.checked);
+              setErrors((prev) => ({ ...prev, target: undefined }));
+            }}
+            className="size-4 rounded border-ink-300 accent-brand-500"
+          />
+          No Targeted Amount
+        </label>
+      </div>
 
       <div>
-        <p className="label">Accent colour</p>
+        <p className="label">Accent Colour</p>
         <div className="flex flex-wrap gap-2.5" role="radiogroup" aria-label="Wallet accent colour">
           {colors.map((color) => {
             const selected = accentColor === color.key;
@@ -175,37 +216,41 @@ export function WalletForm({
         </div>
       </div>
 
-      <Input
-        label="Target amount"
-        optional
-        inputMode="decimal"
-        placeholder="e.g. 1,500,000"
-        value={target}
-        onChange={(e) => setTarget(formatNumber(e.target.value))}
-        error={errors.target}
-        leftIcon={<span className="text-sm font-medium text-ink-500">₦</span>}
-        hint={
-          target && parseNairaToKobo(target)
-            ? `Target: ${formatMoney(parseNairaToKobo(target))}. A target is a goal marker — it does not lock funds.`
-            : 'Leave empty for a wallet with no targeted amount. Targets are informational and do not lock funds.'
-        }
-      />
-
-      <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:justify-end">
-        {onCancel && (
-          <Button variant="secondary" onClick={onCancel} disabled={busy} type="button">
-            Cancel
-          </Button>
-        )}
-        {mode === 'create' && showSaveAndRule && (
-          <Button variant="secondary" type="button" onClick={() => submit('save-rule')} loading={pendingIntent === 'save-rule'} disabled={busy && pendingIntent !== 'save-rule'}>
-            Save &amp; create split rule
-          </Button>
-        )}
-        <Button type="submit" loading={pendingIntent === 'save'} disabled={busy && pendingIntent !== 'save'}>
-          {pendingIntent === 'save' ? 'Saving…' : mode === 'create' ? 'Save wallet' : 'Save changes'}
-        </Button>
-      </div>
+      {!hideActions && (
+        <div className={cn('flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:items-center', mode === 'create' && showSaveAndRule ? 'sm:justify-between' : 'sm:justify-end')}>
+          {onCancel && mode !== 'create' && (
+            <Button variant="ghost" onClick={onCancel} disabled={busy} type="button">
+              Cancel
+            </Button>
+          )}
+          {mode === 'create' && showSaveAndRule ? (
+            <>
+              <Button
+                variant="secondary"
+                type="submit"
+                loading={pendingIntent === 'save'}
+                disabled={busy && pendingIntent !== 'save'}
+                className="sm:min-w-[190px]"
+              >
+                {pendingIntent === 'save' ? 'Saving…' : 'Save'}
+              </Button>
+              <Button
+                type="button"
+                onClick={() => submit('save-rule')}
+                loading={pendingIntent === 'save-rule'}
+                disabled={busy && pendingIntent !== 'save-rule'}
+                className="sm:min-w-[190px]"
+              >
+                Create Rule
+              </Button>
+            </>
+          ) : (
+            <Button type="submit" loading={pendingIntent === 'save'} disabled={busy && pendingIntent !== 'save'} className="sm:min-w-[160px]">
+              {pendingIntent === 'save' ? 'Saving…' : mode === 'create' ? 'Save' : 'Save changes'}
+            </Button>
+          )}
+        </div>
+      )}
     </form>
   );
 }

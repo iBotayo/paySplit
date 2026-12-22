@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
-  ArrowRight,
   ArrowUpRight,
   Bell,
   Briefcase,
@@ -14,17 +13,15 @@ import {
   Plane,
   Plus,
   Search,
-  ShieldAlert,
   Wallet as WalletIcon,
   Zap,
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { cn } from '../lib/cn';
-import { formatDate, formatMoney, kycStatusLabel, titleCase } from '../lib/format';
+import { formatDate, formatMoney, titleCase } from '../lib/format';
 import type { CashFlow, DashboardSummary, Paged, Transaction, Wallet } from '../lib/types';
 import { AmountText, StatusBadge, TransactionTypeIcon } from '../components/common';
-import { Badge } from '../components/ui/Badge';
 import { Button, ButtonLink } from '../components/ui/Button';
 import { EmptyState, ErrorState, Skeleton } from '../components/ui/States';
 import { CashFlowChart } from '../components/CashFlowChart';
@@ -192,6 +189,16 @@ export default function Dashboard() {
   const money = (value: number) => formatMoney(value, currency, { decimals: false });
 
   const notif = notifications[notifIndex % notifications.length];
+  const emailVerified = onboardingData?.emailVerified ?? !!user?.isEmailVerified;
+  const onboardingChecklist = onboardingData?.setupChecklist;
+  const onboardingSteps = [
+    !!onboardingChecklist?.salaryDateSet,
+    !!onboardingChecklist?.hasWallet,
+    !!onboardingChecklist?.hasBeneficiary,
+    !!onboardingChecklist?.hasSplitRule,
+  ];
+  const percent =
+    onboardingData?.progress?.percent ?? Math.round((onboardingSteps.filter(Boolean).length / onboardingSteps.length) * 100);
 
   return (
     <div className="space-y-6">
@@ -257,60 +264,70 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {/* Setup + KYC prompts */}
-      {!kycOk && (
-        <div className="panel flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-warn-50 text-warn-600">
-              <ShieldAlert className="size-5" aria-hidden="true" />
-            </span>
-            <div>
-              <p className="text-[15px] font-semibold text-ink-900">
-                {user?.kycStatus === 'rejected' || user?.kycStatus === 'action_required'
-                  ? 'Your identity verification needs attention'
-                  : 'Complete your identity verification'}
-              </p>
-              <p className="mt-0.5 text-[13px] leading-5 text-ink-500">
-                {user?.kycStatus === 'pending_review' || user?.kycStatus === 'pending'
-                  ? 'Your verification is pending review. Money movement stays locked until then.'
-                  : `Status: ${kycStatusLabel(user?.kycStatus)}. Verify your identity to unlock transfers, rules and your salary account.`}
+      {/* Complete Onboarding card (Figma dashboard-verif-modal) */}
+      {(!kycOk || !setupComplete) && (
+        <section
+          className="ml-auto w-full max-w-[360px] rounded-2xl border border-ink-200 bg-white p-5 shadow-card"
+          aria-labelledby="onboarding-title"
+        >
+          <p className="text-xs font-medium text-ink-500">Complete Onboarding</p>
+          <div className="mt-1.5 flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2 id="onboarding-title" className="text-[15px] font-semibold leading-5 text-ink-900">
+                Complete your account setup
+              </h2>
+              <p className="mt-1 text-xs leading-5 text-ink-500">
+                Verify your account, complete KYC, and activate your salary partition.
               </p>
             </div>
+            <OnboardingRing percent={percent} />
           </div>
-          <ButtonLink to="/app/kyc" size="sm">Complete KYC</ButtonLink>
-        </div>
-      )}
-
-      {!setupComplete && (
-        <div className="panel flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-[15px] font-semibold text-ink-900">Configure your Salary Partitions</h2>
-              <Badge tone="info">{onboardingData?.progress?.percent ?? 0}% complete</Badge>
-            </div>
-            <p className="mt-1 text-[13px] leading-5 text-ink-500">
-              Complete 5 quick steps to activate automated payroll distribution.
-            </p>
-            <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
-              {[
-                { done: onboardingData?.setupChecklist?.salaryDateSet, label: 'Income' },
-                { done: onboardingData?.setupChecklist?.hasWallet, label: 'Wallets' },
-                { done: onboardingData?.setupChecklist?.hasBeneficiary, label: 'Recipients' },
-                { done: onboardingData?.setupChecklist?.hasSplitRule, label: 'Rules' },
-              ].map((item) => (
-                <span key={item.label} className={cn('inline-flex items-center gap-1.5 font-medium', item.done ? 'text-success-700' : 'text-ink-500')}>
-                  <span className={cn('flex size-4 items-center justify-center rounded-full', item.done ? 'bg-success-100 text-success-700' : 'border border-ink-300 bg-white')}>
-                    {item.done && <CheckCircle2 className="size-3" aria-hidden="true" />}
-                  </span>
-                  {item.label}
+          <ul className="mt-4 space-y-2.5">
+            <li className="flex items-center justify-between gap-3 rounded-xl border border-ink-200 bg-white p-3">
+              <div className="min-w-0">
+                <p className="text-[13px] font-semibold text-ink-900">Signup Account</p>
+                <p className="text-xs text-ink-500">Email and PaySplit account</p>
+              </div>
+              {emailVerified ? (
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success-50 px-2.5 py-1 text-[11px] font-semibold text-success-700">
+                  Verified <CheckCircle2 className="size-3" aria-hidden="true" />
                 </span>
-              ))}
-            </div>
-          </div>
-          <Button onClick={() => setSetupOpen(true)} rightIcon={<ArrowRight className="size-4" />} className="shrink-0">
-            Continue setup
-          </Button>
-        </div>
+              ) : (
+                <span className="inline-flex shrink-0 rounded-full bg-ink-100 px-2.5 py-1 text-[11px] font-semibold text-ink-500">Pending</span>
+              )}
+            </li>
+            <li className="flex items-center justify-between gap-3 rounded-xl border border-ink-200 bg-white p-3">
+              <div className="min-w-0">
+                <p className="text-[13px] font-semibold text-ink-900">Complete KYC</p>
+                <p className="text-xs text-ink-500">Verify using a government-issued ID</p>
+              </div>
+              {kycOk ? (
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success-50 px-2.5 py-1 text-[11px] font-semibold text-success-700">
+                  Verified <CheckCircle2 className="size-3" aria-hidden="true" />
+                </span>
+              ) : (
+                <ButtonLink to="/app/kyc" size="sm" className="h-8 shrink-0 rounded-lg px-3 text-xs">
+                  Set up KYC
+                </ButtonLink>
+              )}
+            </li>
+            <li className="flex items-center justify-between gap-3 rounded-xl border border-ink-200 bg-white p-3">
+              <div className="min-w-0">
+                <p className="text-[13px] font-semibold text-ink-900">Setup Checklist</p>
+                <p className="text-xs text-ink-500">Add salary source and set your first lock</p>
+              </div>
+              {setupComplete ? (
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success-50 px-2.5 py-1 text-[11px] font-semibold text-success-700">
+                  Verified <CheckCircle2 className="size-3" aria-hidden="true" />
+                </span>
+              ) : (
+                <Button size="sm" onClick={() => setSetupOpen(true)} className="h-8 shrink-0 rounded-lg px-3 text-xs">
+                  Set up
+                </Button>
+              )}
+            </li>
+          </ul>
+        </section>
       )}
 
       {/* Four metric cards */}
@@ -686,6 +703,32 @@ export default function Dashboard() {
 
       <RunNowModal open={runOpen} onClose={() => setRunOpen(false)} />
       <SetupChecklistModal open={setupOpen} onClose={() => setSetupOpen(false)} />
+    </div>
+  );
+}
+
+function OnboardingRing({ percent }: { percent: number }) {
+  const clamped = Math.max(0, Math.min(100, Math.round(percent || 0)));
+  const size = 56;
+  const stroke = 6;
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  return (
+    <div className="relative size-14 shrink-0" role="img" aria-label={`${clamped}% onboarding complete`}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="size-full -rotate-90">
+        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="#E9EEF2" strokeWidth={stroke} />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke="#33A7F5"
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={`${(clamped / 100) * circumference} ${circumference}`}
+        />
+      </svg>
+      <span className="absolute inset-0 flex items-center justify-center text-xs font-semibold tabular-nums text-ink-900">{clamped}%</span>
     </div>
   );
 }

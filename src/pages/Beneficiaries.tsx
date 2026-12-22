@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { Eye, Pencil, Plus, Search, Users, Wallet as WalletIcon } from 'lucide-react';
-import { api } from '../lib/api';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Eye, Pencil, Plus, Search, Trash2, Users, Wallet as WalletIcon } from 'lucide-react';
+import { api, errorMessage } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { cn } from '../lib/cn';
 import { formatDate } from '../lib/format';
@@ -11,8 +11,10 @@ import { PageHeader } from '../components/PageHeader';
 import { StatusBadge, KycGate } from '../components/common';
 import { ButtonLink } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
+import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { EmptyState, ErrorState, Skeleton } from '../components/ui/States';
 import { Pagination } from '../components/ui/Foundation';
+import { useToast } from '../components/ui/Toast';
 
 type StatusFilter = 'all' | 'active' | 'paused';
 
@@ -23,6 +25,27 @@ export default function Beneficiaries() {
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
+  const [deleteTarget, setDeleteTarget] = useState<BeneficiaryRow | null>(null);
+  const queryClient = useQueryClient();
+  const toast = useToast();
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => api(`/beneficiaries/${id}`, { method: 'DELETE' }),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['beneficiaries'] }),
+        queryClient.invalidateQueries({ queryKey: ['split-rules'] }),
+        queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
+        queryClient.invalidateQueries({ queryKey: ['wallets'] }),
+      ]);
+      toast.success('Beneficiary removed', 'Past transfers remain in your transaction history.');
+      setDeleteTarget(null);
+    },
+    onError: (err) => {
+      toast.error('Could not remove beneficiary', errorMessage(err));
+      setDeleteTarget(null);
+    },
+  });
 
   const listQ = useQuery({
     queryKey: ['beneficiaries', status, search, page],
@@ -167,7 +190,7 @@ export default function Beneficiaries() {
           ) : (
             <>
               <div className="hidden overflow-x-auto border-t border-ink-100 md:block">
-                <table className="w-full min-w-[820px] text-left">
+                <table className="w-full min-w-[880px] text-left">
                   <thead className="bg-ink-50/40">
                     <tr>
                       <th className="table-th">Recipient / Entity</th>
@@ -211,6 +234,15 @@ export default function Beneficiaries() {
                             >
                               <Pencil className="size-4" aria-hidden="true" />
                             </Link>
+                            <button
+                              type="button"
+                              onClick={() => setDeleteTarget(b)}
+                              className="inline-flex size-8 items-center justify-center rounded-lg text-danger-500 transition hover:bg-danger-50 hover:text-danger-600"
+                              aria-label={`Delete ${b.accountName}`}
+                              title="Delete beneficiary"
+                            >
+                              <Trash2 className="size-4" aria-hidden="true" />
+                            </button>
                           </div>
                         </td>
                       </tr>
@@ -249,6 +281,16 @@ export default function Beneficiaries() {
           )}
         </div>
       </div>
+
+      <ConfirmDialog
+        open={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={() => deleteTarget && deleteMutation.mutate(deleteTarget.id)}
+        loading={deleteMutation.isPending}
+        title={deleteTarget ? `Delete “${deleteTarget.accountName}”?` : 'Delete beneficiary'}
+        description="The beneficiary and the linked split rule will be removed. Past transfers stay in your transaction history."
+        confirmLabel="Delete beneficiary"
+      />
     </div>
   );
 }

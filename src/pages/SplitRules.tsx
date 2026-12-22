@@ -5,7 +5,7 @@ import { History, Pause, Pencil, Play, Plus, Search, Trash2, Zap } from 'lucide-
 import { api, errorMessage } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { cn } from '../lib/cn';
-import { formatDate, formatMoney } from '../lib/format';
+import { formatMoney } from '../lib/format';
 import type { Income, Paged, RuleSummary, SplitRule } from '../lib/types';
 import { PageHeader } from '../components/PageHeader';
 import { KycGate } from '../components/common';
@@ -20,6 +20,31 @@ import { useToast } from '../components/ui/Toast';
 type StatusFilter = 'all' | 'active' | 'paused';
 
 const SEGMENT_COLORS = ['#33A7F5', '#2AD4C8', '#171918', '#17415D', '#2548B8', '#4BA9F5', '#8B3DF5', '#F5582A', '#22A447'];
+
+function formatListDate(iso: string | null | undefined): string {
+  if (!iso) return '—';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '—';
+  try {
+    const day = new Intl.DateTimeFormat('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      timeZone: 'Africa/Lagos',
+    }).format(date);
+    const time = new Intl.DateTimeFormat('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+      timeZone: 'Africa/Lagos',
+    })
+      .format(date)
+      .replace(' ', '');
+    return `${day} | ${time}`;
+  } catch {
+    return iso;
+  }
+}
 
 export default function SplitRules() {
   const { kycApproved, user } = useAuth();
@@ -119,7 +144,7 @@ export default function SplitRules() {
       )}
 
       {/* Summary panel */}
-      <section className="panel p-5 sm:p-7" aria-labelledby="allocation-summary-title">
+      <section className="panel overflow-hidden p-4 sm:p-6" aria-labelledby="allocation-summary-title">
         <h2 id="allocation-summary-title" className="sr-only">
           Salary allocation summary
         </h2>
@@ -132,7 +157,7 @@ export default function SplitRules() {
         ) : summaryQ.isError ? (
           <ErrorState error={summaryQ.error} onRetry={() => summaryQ.refetch()} compact />
         ) : (
-          <div className="rounded-2xl bg-gradient-to-b from-[#EAF6FF]/80 to-transparent p-1 sm:p-4">
+          <div className="rounded-2xl bg-gradient-to-b from-[#EAF6FF] via-[#F3FAFF] to-transparent p-2 sm:px-4 sm:py-5">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <p className="text-[13px] text-ink-500">Monthly Salary Baseline</p>
@@ -174,7 +199,7 @@ export default function SplitRules() {
               </div>
 
               <div
-                className="mt-3 flex h-9 w-full overflow-hidden rounded-lg bg-ink-100"
+                className="mt-3 flex h-4 w-full items-center gap-1"
                 role="img"
                 aria-label={`Allocation: ${summary?.allocatedPercent ?? 0}% allocated across ${segments.length || summary?.activeRules || 0} rules, ${summary?.remainderPercent ?? 0}% unallocated`}
               >
@@ -185,17 +210,18 @@ export default function SplitRules() {
                     <span
                       key={seg.ruleId || seg.id || i}
                       title={`${seg.name || seg.label || 'Rule'}: ${money(amount)}`}
+                      className="h-full rounded-full"
                       style={{ width: `${width}%`, backgroundColor: seg.color || SEGMENT_COLORS[i % SEGMENT_COLORS.length] }}
                     />
                   );
                 })}
                 {segments.length === 0 && (summary?.totalAllocated ?? 0) > 0 && (
                   <span
-                    className="bg-brand-500"
+                    className="h-full rounded-full bg-brand-500"
                     style={{ width: `${baseline && baseline > 0 ? Math.min(100, ((summary?.totalAllocated ?? 0) / baseline) * 100) : 100}%` }}
                   />
                 )}
-                <span className="flex-1 bg-ink-100" />
+                <span className="h-full flex-1 rounded-full bg-ink-200/70" />
               </div>
 
               {segments.length > 0 && (
@@ -219,11 +245,10 @@ export default function SplitRules() {
             </div>
           </div>
         )}
-      </section>
 
-      {/* Rules table */}
-      <section className="panel overflow-hidden" aria-labelledby="all-rules-title">
-        <div className="flex flex-col gap-3 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+        {/* Rules table */}
+        <section className="mt-4 overflow-hidden rounded-2xl border border-ink-200 bg-white" aria-labelledby="all-rules-title">
+          <div className="flex flex-col gap-3 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
           <h2 id="all-rules-title" className="text-[17px] font-medium text-ink-900">
             All Salary Rules
           </h2>
@@ -314,7 +339,7 @@ export default function SplitRules() {
         ) : (
           <>
             <div className="hidden overflow-x-auto border-t border-ink-100 md:block">
-              <table className="w-full min-w-[880px] text-left">
+              <table className="w-full min-w-[920px] text-left">
                 <thead className="bg-ink-50/40">
                   <tr>
                     <th className="table-th">Rule Name</th>
@@ -347,19 +372,31 @@ export default function SplitRules() {
                             {notOperational && <Badge tone="warning">Destination paused</Badge>}
                           </div>
                         </td>
-                        <td className="table-td text-[13px]">
-                          {destinationHref ? (
-                            <Link to={destinationHref} className="inline-flex items-center gap-2 text-ink-800 hover:text-brand-700 hover:underline">
-                              <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: rule.destination?.color || '#33A7F5' }} aria-hidden="true" />
-                              {rule.destination?.name}
-                              <span className="text-ink-400">({rule.destinationType === 'wallet' ? 'wallet' : 'beneficiary'})</span>
-                            </Link>
-                          ) : (
-                            <span className="text-ink-800">{rule.destination?.name || '—'}</span>
-                          )}
+                        <td className="table-td whitespace-nowrap text-[13px]">
+                          {(() => {
+                            const destTag =
+                              rule.destinationType === 'wallet'
+                                ? 'wallet'
+                                : rule.destination?.label ||
+                                  (rule.destination as { bankName?: string } | undefined)?.bankName ||
+                                  'beneficiary';
+                            const label = (
+                              <>
+                                {rule.destination?.name}{' '}
+                                <span className="text-ink-500">({destTag})</span>
+                              </>
+                            );
+                            return destinationHref ? (
+                              <Link to={destinationHref} className="text-ink-800 hover:text-brand-700 hover:underline">
+                                {label}
+                              </Link>
+                            ) : (
+                              <span className="text-ink-800">{label}</span>
+                            );
+                          })()}
                         </td>
                         <td className="table-td whitespace-nowrap text-[13px] text-ink-800">{rule.displayValue}</td>
-                        <td className="table-td whitespace-nowrap text-[13px] text-ink-600">{formatDate(rule.createdAt, 'short')}</td>
+                        <td className="table-td whitespace-nowrap text-[13px] text-ink-600">{formatListDate(rule.createdAt)}</td>
                         <td className="table-td whitespace-nowrap text-[13px] font-medium tabular-nums text-ink-900">
                           {formatMoney(rule.allocatedThisMonth ?? 0, 'NGN', { decimals: false })}
                         </td>
@@ -461,6 +498,7 @@ export default function SplitRules() {
             )}
           </>
         )}
+        </section>
       </section>
 
       <RunNowModal open={runOpen} onClose={() => setRunOpen(false)} />

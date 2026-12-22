@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertCircle, Check, Eye, EyeOff, Lock, PartyPopper, X } from 'lucide-react';
+import { AlertCircle, Check, Eye, EyeOff, Lock, Star, X } from 'lucide-react';
 import { AuthLayout } from '../components/layout/AuthLayout';
 import { Button, ButtonLink } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
@@ -172,26 +172,54 @@ function WelcomeModal({
       open={open}
       onClose={onKyc}
       hideClose
-      size="sm"
+      size="md"
       footer={
         <>
-          <Button variant="secondary" onClick={onDashboard}>
+          <Button variant="secondary" onClick={onDashboard} className="sm:flex-1">
             Go to Dashboard
           </Button>
-          <Button onClick={onKyc}>Continue to KYC</Button>
+          <Button onClick={onKyc} className="sm:flex-1">
+            Continue to KYC
+          </Button>
         </>
       }
     >
       <div className="py-2 text-center">
-        <span className="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
-          <PartyPopper className="size-7" aria-hidden="true" />
-        </span>
+        <div className="relative mx-auto mb-4 flex size-24 items-center justify-center" aria-hidden="true">
+          <svg viewBox="0 0 120 120" className="absolute inset-0 size-full text-brand-500/15">
+            {Array.from({ length: 12 }).map((_, i) => (
+              <g key={i} transform={`rotate(${i * 30} 60 60)`}>
+                <polygon points="60,6 64,34 56,34" fill="currentColor" />
+              </g>
+            ))}
+          </svg>
+          <span className="relative flex size-14 items-center justify-center rounded-full bg-gradient-to-br from-brand-600 to-[#0B1520] text-white shadow-pop">
+            <Check className="size-7" strokeWidth={3} />
+          </span>
+        </div>
         <h2 className="text-xl font-semibold tracking-[-0.01em] text-ink-900">
-          Welcome to PaySplit{firstName ? `, ${firstName}` : ''}!
+          Welcome to PaySplit{firstName ? `, ${firstName}` : ''}
         </h2>
-        <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-ink-500">
-          Your account is ready. Complete identity verification to get your salary account and unlock money movement.
+        <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-ink-500">
+          Your account and security credentials are confirmed. Let&apos;s personalise your profile and set up your salary partitions in under 3 minutes.
         </p>
+
+        <div className="mt-5 grid gap-3 text-left sm:grid-cols-2">
+          <div className="rounded-xl border border-ink-200 p-4">
+            <span className="inline-flex items-center gap-1 rounded-full bg-ink-50 px-2.5 py-1 text-[11px] font-medium text-ink-500">
+              <Star className="size-3" aria-hidden="true" /> Step 1
+            </span>
+            <p className="mt-2 text-sm font-semibold text-ink-900">Profile &amp; Identity Verification</p>
+            <p className="mt-1 text-xs text-ink-500">Biometric liveness</p>
+          </div>
+          <div className="rounded-xl border border-ink-200 p-4">
+            <span className="inline-flex items-center gap-1 rounded-full bg-ink-50 px-2.5 py-1 text-[11px] font-medium text-ink-500">
+              <Star className="size-3" aria-hidden="true" /> Step 2
+            </span>
+            <p className="mt-2 text-sm font-semibold text-ink-900">Setup Checklist</p>
+            <p className="mt-1 text-xs text-ink-500">Income, vaults &amp; rules</p>
+          </div>
+        </div>
       </div>
     </Modal>
   );

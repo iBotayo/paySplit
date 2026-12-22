@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronRight, Download, FileText, ReceiptText, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ChevronRight, FileText, ReceiptText, Search, SlidersHorizontal, Upload, X } from 'lucide-react';
 import { api, downloadFromApi, errorMessage, saveBlob } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { cn } from '../lib/cn';
@@ -15,14 +15,38 @@ import { EmptyState, ErrorState, Skeleton } from '../components/ui/States';
 import { Pagination } from '../components/ui/Foundation';
 import { useToast } from '../components/ui/Toast';
 
-type TypeTab = 'all' | 'salary' | 'wallet' | 'beneficiary';
+type TypeTab = 'all' | 'wallet' | 'beneficiary';
 
 const TYPE_TABS: Array<{ value: TypeTab; label: string }> = [
   { value: 'all', label: 'All' },
-  { value: 'wallet', label: 'Vaults' },
-  { value: 'beneficiary', label: 'Transfer' },
-  { value: 'salary', label: 'Salary' },
+  { value: 'wallet', label: 'Wallet' },
+  { value: 'beneficiary', label: 'Beneficiary' },
 ];
+
+function formatListDate(iso: string | null | undefined): string {
+  if (!iso) return '—';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '—';
+  try {
+    const day = new Intl.DateTimeFormat('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      timeZone: 'Africa/Lagos',
+    }).format(date);
+    const time = new Intl.DateTimeFormat('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+      timeZone: 'Africa/Lagos',
+    })
+      .format(date)
+      .replace(' ', '');
+    return `${day} | ${time}`;
+  } catch {
+    return formatDate(iso, 'short');
+  }
+}
 
 const STATUS_OPTIONS = [
   { value: '', label: 'All statuses' },
@@ -131,12 +155,13 @@ export default function Transactions() {
     <div>
       <PageHeader
         title="Transactions"
+        breadcrumb={[{ label: 'Dashboard', to: '/app' }, { label: 'Transactions' }]}
         actions={
           <>
             <Button variant="secondary" onClick={exportPdf} loading={pdfLoading} leftIcon={<FileText className="size-4" />}>
               PDF statement
             </Button>
-            <Button onClick={exportCsv} loading={csvLoading} leftIcon={<Download className="size-4" />}>
+            <Button onClick={exportCsv} loading={csvLoading} leftIcon={<Upload className="size-4" />}>
               Export Statement CSV
             </Button>
           </>
@@ -339,7 +364,7 @@ export default function Transactions() {
           <>
             {/* Desktop table */}
             <div className="hidden overflow-x-auto border-t border-ink-100 md:block">
-              <table className="w-full min-w-[860px] text-left">
+              <table className="w-full min-w-[920px] text-left">
                 <thead className="bg-ink-50/40">
                   <tr>
                     <th className="table-th">Reference</th>
@@ -381,7 +406,7 @@ export default function Transactions() {
                         </td>
                         <td className="table-td whitespace-nowrap text-[13px] text-ink-700">
                           <Link to={`/app/transactions/${tx.id}`} className="block">
-                            {formatDate(tx.createdAt, 'short')}
+                            {formatListDate(tx.createdAt)}
                           </Link>
                         </td>
                         <td className="table-td">
@@ -390,7 +415,7 @@ export default function Transactions() {
                         <td className="table-td text-right">
                           <AmountText
                             transaction={tx}
-                            className={cn('text-[13px] font-medium', incoming ? 'text-success-600' : tx.type === 'wallet_allocation' ? 'text-brand-600' : 'text-danger-500')}
+                            className={cn('text-[13px] font-medium', incoming ? 'text-success-600' : 'text-brand-600')}
                           />
                         </td>
                         <td className="px-3 py-4 text-right">
@@ -419,7 +444,7 @@ export default function Transactions() {
                         <AmountText transaction={tx} className="shrink-0 text-sm" />
                       </div>
                       <p className="mt-0.5 truncate text-xs text-ink-500">
-                        {tx.recipient?.name || tx.destination?.name || '—'} · {formatDate(tx.createdAt, 'short')}
+                        {tx.recipient?.name || tx.destination?.name || '—'} · {formatListDate(tx.createdAt)}
                       </p>
                       <div className="mt-1.5 flex items-center justify-between gap-2">
                         <span className="truncate text-[11px] text-ink-400">{tx.reference}</span>

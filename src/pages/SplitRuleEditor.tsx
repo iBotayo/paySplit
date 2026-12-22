@@ -1,9 +1,8 @@
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Split } from 'lucide-react';
+import { X } from 'lucide-react';
 import { api } from '../lib/api';
 import type { SplitRule } from '../lib/types';
-import { PageHeader } from '../components/PageHeader';
 import { ErrorState, PageLoader } from '../components/ui/States';
 import { SplitRuleForm } from '../components/forms/SplitRuleForm';
 
@@ -42,36 +41,35 @@ export default function SplitRuleEditor({ mode }: { mode: 'create' | 'edit' }) {
   const initial = mode === 'edit' ? unwrapRule(ruleQ.data) : null;
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <PageHeader
-        title={mode === 'create' ? 'Create split rule' : 'Reconfigure split rule'}
-        description={
-          mode === 'create'
-            ? 'Tell PaySplit how much of your salary goes to one destination. Each wallet or beneficiary can have one rule.'
-            : 'Update how this rule allocates your salary. You can review the full impact before saving.'
-        }
-        backTo="/app/split-rules"
-        backLabel="Back to split rules"
-      />
-      <div className="card p-5 sm:p-7">
-        <div className="mb-6 flex items-center gap-3">
-          <span className="flex size-11 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
-            <Split className="size-5" aria-hidden="true" />
-          </span>
-          <div>
-            <p className="text-sm font-semibold text-ink-900">{mode === 'create' ? 'Rule details' : 'Rule configuration'}</p>
-            <p className="text-[13px] text-ink-500">
-              {mode === 'create' ? 'Percentage rules use your original confirmed salary as the base.' : 'Changes apply to future split runs only.'}
-            </p>
-          </div>
+    <div className="mx-auto max-w-[560px] py-2 sm:py-6">
+      <div className="relative rounded-3xl border border-ink-200/80 bg-white p-5 shadow-card sm:p-7">
+        <button
+          type="button"
+          onClick={() => navigate('/app/split-rules')}
+          aria-label="Close"
+          className="absolute right-4 top-4 inline-flex size-8 items-center justify-center rounded-full text-ink-500 transition hover:bg-ink-100 hover:text-ink-900"
+        >
+          <X className="size-4" aria-hidden="true" />
+        </button>
+        <div className="px-2 text-center sm:px-6">
+          <h1 className="text-[19px] font-medium tracking-[-0.01em] text-ink-900">
+            {mode === 'create' ? 'Create Split Rule' : 'Reconfigure Split Rule'}
+          </h1>
+          <p className="mt-1 text-[12px] text-ink-500">
+            {mode === 'create'
+              ? 'Configure automatic distribution of incoming funds across your rules.'
+              : 'Update how this rule allocates your salary. Changes apply to future split runs only.'}
+          </p>
         </div>
-        <SplitRuleForm
-          initial={initial}
-          preset={mode === 'create' ? preset : null}
-          onSaved={() => navigate('/app/split-rules')}
-          onCancel={() => navigate('/app/split-rules')}
-          onReconfigure={(ruleId) => navigate(`/app/split-rules/${ruleId}/edit`)}
-        />
+        <div className="mt-6">
+          <SplitRuleForm
+            initial={initial}
+            preset={mode === 'create' ? preset : null}
+            onSaved={() => navigate('/app/split-rules')}
+            onCancel={() => navigate('/app/split-rules')}
+            onReconfigure={(ruleId) => navigate(`/app/split-rules/${ruleId}/edit`)}
+          />
+        </div>
       </div>
     </div>
   );

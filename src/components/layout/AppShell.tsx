@@ -20,7 +20,7 @@ import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { cn } from '../../lib/cn';
 import { formatTimeAgo, kycStatusLabel } from '../../lib/format';
-import type { NotificationsResponse } from '../../lib/types';
+import type { NotificationsResponse, SalaryAccount } from '../../lib/types';
 import { Logo } from '../ui/Logo';
 import { Avatar } from '../ui/Avatar';
 import { Modal } from '../ui/Modal';
@@ -235,9 +235,16 @@ function SearchButton() {
 function ProfileMenu({ onSignOut }: { onSignOut: () => void }) {
   const [open, setOpen] = useState(false);
   const { user, kycApproved } = useAuth();
+  const navigate = useNavigate();
   const ref = useOutsideClose(open, () => setOpen(false));
   const approved = kycApproved || user?.kycStatus === 'approved';
   const displayName = user ? user.firstName : 'Account';
+  const { data: salaryAccount } = useQuery({
+    queryKey: ['salary-account'],
+    queryFn: () => api<SalaryAccount>('/salary-account'),
+    enabled: open,
+    staleTime: 30000,
+  });
 
   return (
     <div className="relative" ref={ref}>
@@ -254,18 +261,46 @@ function ProfileMenu({ onSignOut }: { onSignOut: () => void }) {
         <ChevronDown className="hidden size-3.5 text-ink-400 sm:block" aria-hidden="true" />
       </button>
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-pop animate-slide-up">
-          <div className="border-b border-ink-100 px-4 py-3">
-            <p className="truncate text-sm font-semibold text-ink-900">{user ? `${user.firstName} ${user.lastName}` : 'Your account'}</p>
-            <p className="truncate text-xs text-ink-500">{user?.email}</p>
-            <div className="mt-2">
-              <Badge tone={approved ? 'success' : 'pending'} dot>
-                {approved ? 'Verified' : kycStatusLabel(user?.kycStatus)}
-              </Badge>
+        <div className="absolute right-0 z-50 mt-2 w-[min(92vw,312px)] overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-pop animate-slide-up">
+          <div className="flex items-start gap-3 border-b border-ink-100 p-4">
+            <Avatar firstName={user?.firstName} lastName={user?.lastName} src={user?.profileImageUrl} size="md" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-ink-900">{user ? `${user.firstName} ${user.lastName}` : 'Your account'}</p>
+              <p className="truncate text-xs text-ink-500">{user?.email}</p>
             </div>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="-mr-1 -mt-1 inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-ink-400 transition hover:bg-ink-100 hover:text-ink-900"
+              aria-label="Close account menu"
+            >
+              <X className="size-4" aria-hidden="true" />
+            </button>
           </div>
+          <dl className="space-y-2 border-b border-ink-100 px-4 py-3 text-[13px]">
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-ink-500">Account Number</dt>
+              <dd className="font-medium tabular-nums text-ink-900">{salaryAccount?.accountNumber || '—'}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-ink-500">Account Name</dt>
+              <dd className="truncate font-medium text-ink-900">{salaryAccount?.accountName || (user ? `${user.firstName} ${user.lastName}` : '—')}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-ink-500">Account Type</dt>
+              <dd className="font-medium text-ink-900">PaySplit Salary Account</dd>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-ink-500">Status</dt>
+              <dd>
+                <Badge tone={approved ? 'success' : 'pending'} dot>
+                  {approved ? 'Verified' : kycStatusLabel(user?.kycStatus)}
+                </Badge>
+              </dd>
+            </div>
+          </dl>
           <div className="p-1.5">
-            {MORE_NAV.map((item) => (
+            {MORE_NAV.filter((item) => item.to !== '/app/settings').map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
@@ -276,16 +311,28 @@ function ProfileMenu({ onSignOut }: { onSignOut: () => void }) {
                 {item.label}
               </Link>
             ))}
-            <button
-              type="button"
+          </div>
+          <div className="grid grid-cols-2 gap-2 border-t border-ink-100 p-3">
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={() => {
                 setOpen(false);
                 onSignOut();
               }}
-              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-medium text-danger-600 transition hover:bg-danger-50"
+              leftIcon={<LogOut className="size-4" />}
             >
-              <LogOut className="size-4" aria-hidden="true" /> Sign out
-            </button>
+              Log Out
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => {
+                setOpen(false);
+                navigate('/app/settings');
+              }}
+            >
+              View Profile
+            </Button>
           </div>
         </div>
       )}
@@ -371,7 +418,7 @@ export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [signOutOpen, setSignOutOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
-  const { signOut, user } = useAuth();
+  const { signOut } = useAuth();
   const location = useLocation();
 
   useEffect(() => {
@@ -457,15 +504,15 @@ export function AppShell() {
       <Modal
         open={signOutOpen}
         onClose={() => (!signingOut ? setSignOutOpen(false) : undefined)}
-        title="Sign out of PaySplit?"
-        description={`You are signed in as ${user?.email ?? 'your account'}. You will need your password to sign back in.`}
+        title="Sign out of Paysplit?"
+        description="If you sign out, you will need to sign in again to access your account."
         size="sm"
         footer={
           <>
-            <Button variant="secondary" onClick={() => setSignOutOpen(false)} disabled={signingOut}>
-              Stay signed in
+            <Button variant="secondary" onClick={() => setSignOutOpen(false)} disabled={signingOut} className="sm:flex-1">
+              Cancel
             </Button>
-            <Button variant="danger" onClick={doSignOut} loading={signingOut} leftIcon={<LogOut className="size-4" />}>
+            <Button onClick={doSignOut} loading={signingOut} className="sm:flex-1">
               Sign out
             </Button>
           </>

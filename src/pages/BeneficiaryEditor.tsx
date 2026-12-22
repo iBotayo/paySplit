@@ -1,15 +1,15 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Users } from 'lucide-react';
+import { X } from 'lucide-react';
 import { api } from '../lib/api';
 import type { BeneficiaryDetail as BeneficiaryDetailType } from '../lib/types';
-import { PageHeader } from '../components/PageHeader';
 import { ErrorState, PageLoader } from '../components/ui/States';
 import { BeneficiaryForm } from '../components/forms/BeneficiaryForm';
 
 export default function BeneficiaryEditor({ mode }: { mode: 'create' | 'edit' }) {
   const { id = '' } = useParams();
   const navigate = useNavigate();
+  const back = mode === 'edit' && id ? `/app/beneficiaries/${id}` : '/app/beneficiaries';
 
   const beneficiaryQ = useQuery({
     queryKey: ['beneficiaries', id],
@@ -25,45 +25,43 @@ export default function BeneficiaryEditor({ mode }: { mode: 'create' | 'edit' })
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <PageHeader
-        title={mode === 'create' ? 'Add beneficiary' : 'Edit beneficiary'}
-        description={
-          mode === 'create'
-            ? 'Save someone’s payout details once. You can create a split rule for them right after saving.'
-            : 'Update the category or payment narration for this beneficiary.'
-        }
-        backTo={mode === 'edit' && id ? `/app/beneficiaries/${id}` : '/app/beneficiaries'}
-        backLabel={mode === 'edit' ? 'Back to beneficiary' : 'Back to beneficiaries'}
-      />
-      <div className="card p-5 sm:p-7">
-        <div className="mb-6 flex items-center gap-3">
-          <span className="flex size-11 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
-            <Users className="size-5" aria-hidden="true" />
-          </span>
-          <div>
-            <p className="text-sm font-semibold text-ink-900">Beneficiary details</p>
-            <p className="text-[13px] text-ink-500">Payout details are validated with the bank before saving.</p>
-          </div>
+    <div className="mx-auto max-w-[560px] py-2 sm:py-6">
+      <div className="relative rounded-3xl border border-ink-200/80 bg-white p-5 shadow-card sm:p-7">
+        <button
+          type="button"
+          onClick={() => navigate(back)}
+          aria-label="Close"
+          className="absolute right-4 top-4 inline-flex size-8 items-center justify-center rounded-full text-ink-500 transition hover:bg-ink-100 hover:text-ink-900"
+        >
+          <X className="size-4" aria-hidden="true" />
+        </button>
+        <div className="px-2 text-center sm:px-6">
+          <h1 className="text-[19px] font-medium tracking-[-0.01em] text-ink-900">
+            {mode === 'create' ? 'Add Recipient/Beneficiary' : 'Edit Beneficiary'}
+          </h1>
+          <p className="mt-1 text-[12px] text-ink-500">
+            {mode === 'create'
+              ? 'Save someone’s payout details once, then create a split rule for them.'
+              : 'Update the category or payment narration for this beneficiary.'}
+          </p>
         </div>
-        <BeneficiaryForm
-          mode={mode}
-          initial={mode === 'edit' ? beneficiaryQ.data : null}
-          showSaveAndRule={mode === 'create'}
-          onSaved={(beneficiary, intent) => {
-            if (intent === 'save-rule') {
-              navigate(`/app/split-rules/new?beneficiaryId=${beneficiary?.id || ''}`);
-            } else if (mode === 'create') {
-              navigate(beneficiary?.id ? `/app/beneficiaries/${beneficiary.id}` : '/app/beneficiaries');
-            } else {
-              navigate(`/app/beneficiaries/${id}`);
-            }
-          }}
-          onCancel={() => {
-            if (mode === 'edit' && id) navigate(`/app/beneficiaries/${id}`);
-            else navigate('/app/beneficiaries');
-          }}
-        />
+        <div className="mt-6">
+          <BeneficiaryForm
+            mode={mode}
+            initial={mode === 'edit' ? beneficiaryQ.data : null}
+            showSaveAndRule={mode === 'create'}
+            onSaved={(beneficiary, intent) => {
+              if (intent === 'save-rule') {
+                navigate(`/app/split-rules/new?beneficiaryId=${beneficiary?.id || ''}`);
+              } else if (mode === 'create') {
+                navigate(beneficiary?.id ? `/app/beneficiaries/${beneficiary.id}` : '/app/beneficiaries');
+              } else {
+                navigate(`/app/beneficiaries/${id}`);
+              }
+            }}
+            onCancel={() => navigate(back)}
+          />
+        </div>
       </div>
     </div>
   );
