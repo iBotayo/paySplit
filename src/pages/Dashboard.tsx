@@ -14,6 +14,7 @@ import {
   Plus,
   Search,
   Wallet as WalletIcon,
+  ShieldAlert,
   Zap,
 } from 'lucide-react';
 import { api } from '../lib/api';
@@ -300,6 +301,28 @@ export default function Dashboard() {
           </div>
         </div>
       </section>
+
+      {!kycOk && (
+        <section className="rounded-2xl border border-warn-500/25 bg-warn-50 p-5" aria-labelledby="kyc-prompt-title">
+          <div className="flex items-start gap-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-warn-600 shadow-sm">
+              <ShieldAlert className="size-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <h2 id="kyc-prompt-title" className="text-sm font-semibold text-warn-700">Your identity verification needs attention</h2>
+              <p className="mt-0.5 text-[13px] leading-5 text-warn-700/85">
+                Status: Action required. Verify your identity to unlock transfers, rules and your salary account.
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/app/kyc"
+            className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-xl bg-brand-500 text-[13px] font-semibold text-white transition hover:bg-brand-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
+          >
+            Complete KYC
+          </Link>
+        </section>
+      )}
 
       {/* Four metric cards */}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -681,6 +704,7 @@ export default function Dashboard() {
         title="Complete your account setup"
         description="Verify your account, complete KYC, and activate your salary partition."
         size="sm"
+        placement="top-end"
         icon={<OnboardingRing percent={percent} />}
       >
         <ul className="space-y-2.5">
