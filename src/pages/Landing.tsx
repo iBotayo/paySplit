@@ -129,11 +129,12 @@ export default function Landing() {
       </header>
 
       {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <div className="absolute left-0 top-1/2 size-[640px] -translate-y-1/2 rounded-full bg-[#33A7F5]/18 blur-[150px]" />
-        </div>
-        <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-4 pb-20 pt-14 sm:px-6 lg:grid-cols-[1fr_1.08fr] lg:pb-28 lg:pt-20">
+      <section
+        className="relative overflow-hidden bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: "url('/macbook-image.png')" }}
+      >
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#0B0D10]/65" />
+        <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-14 sm:px-6 lg:pb-28 lg:pt-20">
           <div>
             <h1 className="text-balance text-[42px] font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-[54px] lg:text-[60px]">
               We automate<br />
@@ -179,14 +180,6 @@ export default function Landing() {
             </div>
           </div>
 
-          {/* Product mock: laptop with dashboard preview */}
-          <div className="relative mx-auto w-full max-w-[620px] [perspective:1400px]">
-            <img
-              src="/macbook-image.png"
-              alt="PaySplit dashboard preview on a laptop"
-              className="w-full h-auto rounded-[22px] shadow-[0_45px_90px_-25px_rgba(0,0,0,0.7)] [transform:rotateY(-14deg)_rotateX(4deg)]"
-            />
-          </div>
         </div>
       </section>
 
